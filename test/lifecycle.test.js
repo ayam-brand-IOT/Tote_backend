@@ -4,11 +4,11 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { transitions, hasDestination, lifecycleRoute } = require('../lifecycle');
 
-function harness(status, links = [{ destination: 'F1' }], otherCycles = []) {
+function harness(status, links = [{ destination: 'F1' }], otherCycles = [], fields = {}) {
   const routes = new Map();
   const writes = [];
   const events = [];
-  const record = { id: 1, tote_id: 'T001', status, tote_kg: 10 };
+  const record = { id: 1, tote_id: 'T001', status, tote_kg: 10, ...fields };
   const connection = {
     beginTransaction: async () => events.push('begin'),
     commit: async () => events.push('commit'),
@@ -159,4 +159,45 @@ test('manager override is management-only and not a public route', () => {
   const start = source.indexOf('const PUBLIC_API_ROUTES');
   const routes = vm.runInNewContext(source.slice(source.indexOf('[', start), source.indexOf('];', start) + 1));
   assert.ok(!routes.some(([method, re]) => method === 'PUT' && re.test('/totes/T001/cycles/1/status')));
+});
+
+// ── Outbound source (machine / manual capture / dashboard) ──────────────────
+const OUTBOUND = 'put /api/totes/:id';
+test('outbound values from the machine are labelled machine', async () => {
+  const h = harness('product-linked');
+  assert.equal((await h.call(OUTBOUND, { raw_kg: 100, ice_out_kg: 30, water_out_kg: 20 })).statusCode, 200);
+  assert.ok(h.writes[0].sql.includes('outbound_source'));
+  assert.ok(h.writes[0].params.includes('machine'));
+});
+test('a manual capture is labelled manual and moves the tote to outbound-ready', async () => {
+  const h = harness('product-linked');
+  assert.equal((await h.call(OUTBOUND, { ice_out_kg: 30, water_out_kg: 20, source: 'manual' })).statusCode, 200);
+  assert.ok(h.writes[0].params.includes('manual'));
+  assert.ok(h.writes[0].params.includes('outbound-ready'));
+});
+test('re-saving unchanged outbound values keeps the label', async () => {
+  const h = harness('outbound-ready', [{ destination: 'F1' }], [], { ice_out_kg: 30, water_out_kg: 20, outbound_source: 'manual' });
+  assert.equal((await h.call(OUTBOUND, { ice_out_kg: 30, water_out_kg: 20, source: 'dashboard' })).statusCode, 200);
+  assert.ok(!h.writes[0].sql.includes('outbound_source'));
+});
+test('a changed value from the dashboard is labelled dashboard', async () => {
+  const h = harness('outbound-ready', [{ destination: 'F1' }], [], { ice_out_kg: 30, water_out_kg: 20, outbound_source: 'manual' });
+  assert.equal((await h.call(OUTBOUND, { ice_out_kg: 35, water_out_kg: 20, source: 'dashboard' })).statusCode, 200);
+  assert.ok(h.writes[0].params.includes('dashboard'));
+});
+test('an unknown outbound source is refused', async () => {
+  const h = harness('product-linked');
+  assert.equal((await h.call(OUTBOUND, { ice_out_kg: 30, source: 'phone' })).statusCode, 400);
+  assert.equal(h.writes.length, 0);
+});
+test('a dashboard re-save with the same raw weight keeps the manual label', async () => {
+  // The dashboard always sends raw_kg, which recomputes fish_kg (null -> 0 on a manual capture).
+  const h = harness('outbound-ready', [{ destination: 'F1' }], [], { raw_kg: 160, ice_kg: 40, water_kg: 100, fish_kg: null, ice_out_kg: 30, water_out_kg: 20, outbound_source: 'manual' });
+  assert.equal((await h.call(OUTBOUND, { raw_kg: 160, ice_out_kg: 30, water_out_kg: 20, source: 'dashboard' })).statusCode, 200);
+  assert.ok(!h.writes[0].sql.includes('outbound_source'));
+});
+test('a new raw weight from the machine relabels the cycle machine', async () => {
+  const h = harness('outbound-ready', [{ destination: 'F1' }], [], { raw_kg: 160, ice_out_kg: 30, water_out_kg: 20, outbound_source: 'manual' });
+  assert.equal((await h.call(OUTBOUND, { raw_kg: 220, ice_out_kg: 30, water_out_kg: 20 })).statusCode, 200);
+  assert.ok(h.writes[0].params.includes('machine'));
 });

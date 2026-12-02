@@ -130,10 +130,15 @@ function handleInnerData(data) {
     logEvent('success', 'Tote ' + data.toteId + ' validated');
   }
   if (data.type === 'tote_completed') {
-    const fishKgLabel = data.fish_kg !== undefined ? data.fish_kg + ' kg' : '-- kg';
-    showToast('Tote ' + data.toteId + ' — Fish: ' + fishKgLabel, 'success');
-    logEvent('success', 'Tote ' + data.toteId + ' completed outbound — fish_kg: ' + fishKgLabel);
-    if (dom.fishWeight) dom.fishWeight.textContent = fishKgLabel;
+    // A manual capture records only ice and water, so fish_kg can be null.
+    const hasFish = data.fish_kg !== undefined && data.fish_kg !== null;
+    const fishKgLabel = hasFish ? data.fish_kg + ' kg' : '-- kg';
+    const summary = (hasFish ? 'Fish: ' + fishKgLabel
+      : 'Ice: ' + (data.ice_out_kg ?? '--') + ' kg · Water: ' + (data.water_out_kg ?? '--') + ' kg')
+      + (data.outbound_source === 'manual' ? ' (manual capture)' : '');
+    showToast('Tote ' + data.toteId + ' — ' + summary, 'success');
+    logEvent('success', 'Tote ' + data.toteId + ' completed outbound — ' + summary);
+    if (dom.fishWeight && hasFish) dom.fishWeight.textContent = fishKgLabel;
     fetchHistory();
   }
   if (data.type === 'tote_created') {
@@ -525,17 +530,20 @@ function renderHistoryInbound(allTotes) {
 }
 
 function renderHistoryOutbound(allTotes) {
-  // Show totes that went through outbound (have fish_kg set)
+  // Show totes that went through outbound: weighed by the machine (fish_kg)
+  // or captured by hand (ice_out_kg only).
   const rows = allTotes.filter(function(t) {
-    return t.fish_kg !== null && t.fish_kg !== undefined;
+    return (t.fish_kg !== null && t.fish_kg !== undefined) || (t.ice_out_kg !== null && t.ice_out_kg !== undefined);
   }).slice(0, 15);
   if (!rows.length) {
     dom.historyBody.innerHTML = '<tr><td colspan="7" class="history-empty">No outbound totes yet</td></tr>';
     return;
   }
   dom.historyBody.innerHTML = rows.map(function(t) {
+    // Tag cycles whose ice and water were captured by hand on this page.
+    const manual = t.outbound_source === 'manual' ? ' <span class="source-tag" title="Ice and water captured by hand">manual</span>' : '';
     return '<tr>' +
-      '<td class="history-tote-id">' + (t.tote_id || '—') + '</td>' +
+      '<td class="history-tote-id">' + (t.tote_id || '—') + manual + '</td>' +
       '<td>' + fmtKg(t.fish_kg) + '</td>' +
       '<td>' + fmtKg(t.ice_out_kg) + '</td>' +
       '<td>' + fmtKg(t.water_out_kg) + '</td>' +

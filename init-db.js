@@ -57,6 +57,7 @@ async function initializeDatabase() {
         ice_out_kg INT UNSIGNED NULL,
         water_out_kg INT UNSIGNED NOT NULL DEFAULT 0,
         temp_out DECIMAL(5,2) NULL,
+        outbound_source ENUM('machine','manual','dashboard') NULL,
         status ENUM(
           'empty',
           'inbound-ready',

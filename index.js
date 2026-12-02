@@ -595,10 +595,19 @@ app.get('/api/totes/:id', async (req, res) => {
   }
 });
 
+// Who last changed a cycle's outbound values (totes.outbound_source). The
+// outbound machine sends no source; the outbound page's manual capture sends
+// 'manual' and the dashboard edit sends 'dashboard'. NULL = recorded before
+// this was tracked.
+const OUTBOUND_SOURCES = ['machine', 'manual', 'dashboard'];
+const sameValue = (stored, next) => (stored === null || stored === undefined) ? false : Number(stored) === Number(next);
+
 app.put('/api/totes/:id', lifecycleRoute(db, async (req, res, db) => {
   try {
     const { id } = req.params;
-    const { fish_kg, raw_kg, ice_out_kg, water_out_kg, temp_out, tote_kg, ice_kg, water_kg } = req.body;
+    const { fish_kg, raw_kg, ice_out_kg, water_out_kg, temp_out, tote_kg, ice_kg, water_kg, source } = req.body;
+    if (source !== undefined && !OUTBOUND_SOURCES.includes(source))
+      return res.status(400).json({ error: `source must be one of: ${OUTBOUND_SOURCES.join(', ')}` });
 
     const [existing] = await db.query(
       "SELECT * FROM totes WHERE tote_id = ? AND status != 'offloaded-to-clean' ORDER BY created_at DESC, id DESC LIMIT 1", [id]
@@ -653,6 +662,15 @@ app.put('/api/totes/:id', lifecycleRoute(db, async (req, res, db) => {
       if (!await hasDestination(db, recordId))
         return res.status(409).json({ error: 'Outbound requires a product link and a destination on every link.' });
       updates.status = 'outbound-ready';
+      // Only when a value really changes: the dashboard sends every field on
+      // each save, and re-saving unchanged values must not relabel a capture.
+      // fish_kg is derived from raw_kg, so judge it by raw_kg when raw_kg came
+      // (a re-save recomputes fish_kg even if nothing was edited).
+      const stored = existing[0];
+      const changed = ['ice_out_kg', 'water_out_kg', 'temp_out'].some(f => updates[f] !== undefined && !sameValue(stored[f], updates[f]))
+        || (vRawKg !== undefined ? !sameValue(stored.raw_kg, vRawKg)
+                                 : updates.fish_kg !== undefined && !sameValue(stored.fish_kg, updates.fish_kg));
+      if (changed) updates.outbound_source = source || 'machine';
     }
 
     const setClause = Object.keys(updates).map(k => `${k} = ?`).join(', ');
@@ -661,7 +679,8 @@ app.put('/api/totes/:id', lifecycleRoute(db, async (req, res, db) => {
     const [updated] = await db.query('SELECT * FROM totes WHERE id = ?', [recordId]);
     req.afterLifecycleCommit(() => broadcastToBrowsers({ type: 'tote_completed', station: 'outbound', toteId: id,
       fish_kg: updated[0].fish_kg, raw_kg: updated[0].raw_kg,
-      ice_out_kg: updated[0].ice_out_kg, water_out_kg: updated[0].water_out_kg, temp_out: updated[0].temp_out }));
+      ice_out_kg: updated[0].ice_out_kg, water_out_kg: updated[0].water_out_kg, temp_out: updated[0].temp_out,
+      outbound_source: updated[0].outbound_source }));
 
     res.json({ message: 'Tote updated successfully', tote: updated[0] });
   } catch (error) {
@@ -1435,6 +1454,16 @@ async function ensureSchema() {
     if (cols.length === 0) {
       await db.query('ALTER TABLE products ADD COLUMN origin VARCHAR(255) AFTER size');
       console.log("Migration: added 'origin' column to products");
+    }
+
+    // Who last changed a cycle's outbound values (machine / manual capture /
+    // dashboard). Existing rows stay NULL: their source was never recorded.
+    const [sourceCols] = await db.query(
+      "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'totes' AND COLUMN_NAME = 'outbound_source'"
+    );
+    if (sourceCols.length === 0) {
+      await db.query("ALTER TABLE totes ADD COLUMN outbound_source ENUM('machine','manual','dashboard') NULL AFTER temp_out");
+      console.log("Migration: added 'outbound_source' column to totes");
     }
 
     // Auth: users table + default accounts.

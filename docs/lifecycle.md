@@ -22,6 +22,14 @@ Required sequence:
 - Moving to `product-linked`, `outbound-ready`, `in-transit` or `received-for-packing` still needs a product link with a destination on every link, because stations refuse a tote without one. Closing (`offloaded-to-clean`) does not.
 - Reopening is refused while the same physical tote has another open cycle, so there is never more than one.
 
+## Outbound source
+
+`totes.outbound_source` records who last changed a cycle's outbound values: `machine` (the outbound station, which sends no `source`), `manual` (the **Manual capture** sheet on `outbound.html`, `source: "manual"`) or `dashboard` (the dashboard edit, `source: "dashboard"`). `PUT /api/totes/:id` refuses any other `source` with 400.
+
+- The label changes only when an outbound value really changes. `fish_kg` is judged by `raw_kg` when `raw_kg` is sent, because the dashboard sends every field on save and re-saving recomputes `fish_kg`.
+- Cycles recorded before the column existed stay `NULL` (source unknown). The column is added by `ensureSchema` at startup.
+- Manual capture records only `ice_out_kg` and `water_out_kg` (whole kilos) with the same rules as the machine: a product-linked or outbound-ready tote with a destination on every link; it moves to outbound-ready.
+
 Existing inconsistent records are not automatically repaired. In particular, an older unfinished cycle blocks reuse even if a more recent cycle is closed. Resolve such records with an audited operational decision; do not delete history or mark it complete merely to bypass the check.
 
 Regression checks (Node.js with node:test support):
