@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="English operator and supervisor instructions for the complete Tote system lifecycle.">
+  <meta name="theme-color" content="#14263a">
+  <title>Tote Operations Manual</title>
+  <link rel="icon" href="../app/favicon.ico">
+  <link rel="stylesheet" href="./daisyui.css">
+  <link rel="stylesheet" href="./manual.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to instructions</a>
+
+  <header class="mobile-header">
+    <button class="btn btn-ghost btn-square icon-button" id="menuButton" type="button" aria-label="Open manual navigation" aria-expanded="false">
+      <svg class="icon"><use href="./assets/icons.svg#menu"></use></svg>
+    </button>
+    <div class="mobile-title"><strong>Tote Manual</strong><span>Operator guide</span></div>
+    <button class="btn btn-ghost btn-square icon-button theme-button" id="mobileThemeButton" type="button" aria-label="Switch to dark theme">
+      <svg class="icon icon-moon"><use href="./assets/icons.svg#moon"></use></svg>
+      <svg class="icon icon-sun"><use href="./assets/icons.svg#sun"></use></svg>
+    </button>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Manual navigation">
+      <div class="sidebar-head">
+        <a class="manual-brand" href="#overview" aria-label="Tote Operations Manual home">
+          <span class="brand-code">TOTE</span><span class="brand-name">Operations Manual</span><span class="brand-edition">Floor guide · English</span>
+        </a>
+        <button class="btn btn-ghost btn-square icon-button sidebar-close" id="closeMenuButton" type="button" aria-label="Close manual navigation">
+          <svg class="icon"><use href="./assets/icons.svg#x"></use></svg>
+        </button>
+      </div>
+
+      <label class="search-box input" for="manualSearch">
+        <svg class="icon search-icon" aria-hidden="true"><use href="./assets/icons.svg#search"></use></svg>
+        <input id="manualSearch" type="search" placeholder="Search the manual" autocomplete="off">
+        <kbd class="kbd kbd-sm">/</kbd>
+      </label>
+      <p class="search-result" id="searchResult" aria-live="polite"></p>
+
+      <nav class="manual-nav menu" id="manualNav" aria-label="Manual index">
+        <span class="nav-label">Start here</span>
+        <a href="#overview">Before every cycle</a>
+        <a href="#journey">The complete tote journey</a>
+        <a href="#equipment">Know the equipment</a>
+        <span class="nav-label">Every tote</span>
+        <a href="#inbound">Inbound station</a>
+        <a href="#linking">Product and destination</a>
+        <a href="#outbound">Outbound station</a>
+        <a href="#receiving">Receiving and offload</a>
+        <span class="nav-label">When something is off</span>
+        <a href="#controls">Pause, resume, and stop</a>
+        <a href="#states">Machine states and lights</a>
+        <a href="#troubleshooting">Troubleshooting</a>
+        <a href="#rules">Do and do not</a>
+        <span class="nav-label">Supervisor only</span>
+        <a href="#supervisor">Settings and manual mode</a>
+        <span class="nav-label">Reference</span>
+        <a href="#quick-reference">Printable quick card</a>
+      </nav>
+
+      <div class="sidebar-actions">
+        <button class="btn btn-ghost utility-button theme-button" type="button">
+          <svg class="icon icon-moon"><use href="./assets/icons.svg#moon"></use></svg><svg class="icon icon-sun"><use href="./assets/icons.svg#sun"></use></svg><span class="theme-label">Dark theme</span>
+        </button>
+        <button class="btn btn-ghost utility-button" id="printButton" type="button"><svg class="icon"><use href="./assets/icons.svg#printer"></use></svg><span>Print manual</span></button>
+        <a class="btn btn-ghost utility-button" id="backLink" href="/app/"><svg class="icon"><use href="./assets/icons.svg#arrow-left"></use></svg><span>Back to system</span></a>
+      </div>
+    </aside>
+
+    <button class="sidebar-scrim" id="sidebarScrim" type="button" aria-label="Close navigation"></button>
+
+    <main id="main-content">
+      <section class="manual-section manual-intro" id="overview" data-search-title="Before every cycle system overview">
+        <div class="intro-grid">
+          <div class="intro-copy">
+            <h1>Tote Operations Manual</h1>
+            <p class="intro-lede">Run one physical tote from empty container through Inbound, product assignment, Outbound, receiving, offload, and release to cleaning.</p>
+            <div class="intro-actions"><a class="btn primary-action" href="#inbound">Start with Inbound</a><a class="btn btn-ghost text-action" href="#troubleshooting">Find a problem</a></div>
+          </div>
+          <div class="shift-check" aria-label="Before every cycle checklist">
+            <h2>Before every cycle</h2>
+            <ul class="check-list">
+              <li><svg class="icon"><use href="./assets/icons.svg#check"></use></svg><span><strong>Both connections are green.</strong> Server and Machine must show Connected.</span></li>
+              <li><svg class="icon"><use href="./assets/icons.svg#check"></use></svg><span><strong>The tote is centered.</strong> Nothing may touch the tote, scale, rails, hose, or frame.</span></li>
+              <li><svg class="icon"><use href="./assets/icons.svg#check"></use></svg><span><strong>The weight is stable.</strong> Do not begin with a blank, jumping, or impossible reading.</span></li>
+              <li><svg class="icon"><use href="./assets/icons.svg#check"></use></svg><span><strong>The machine is IDLE.</strong> Never start a second cycle over an unfinished one.</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="alert critical-rule" role="note"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#triangle-alert"></use></svg><div><strong>One physical tote, one active cycle.</strong><span>The QR cannot begin another Inbound cycle until the previous record reaches <code>offloaded-to-clean</code>.</span></div></div>
+      </section>
+
+      <section class="manual-section" id="journey" data-search-title="Complete tote journey lifecycle stages statuses">
+        <div class="section-heading"><div><h2>The complete tote journey</h2><p>The system uses status changes to prove that each physical step happened in the correct order.</p></div></div>
+        <ol class="journey-track">
+          <li><span class="journey-number">1</span><div><strong>Inbound</strong><small>Ice + water</small><code>inbound-ready</code></div></li>
+          <li><span class="journey-number">2</span><div><strong>Product link</strong><small>Product + destination</small><code>product-linked</code></div></li>
+          <li><span class="journey-number">3</span><div><strong>Outbound</strong><small>Water + ice</small><code>outbound-ready</code></div></li>
+          <li><span class="journey-number">4</span><div><strong>Dispatch</strong><small>Leaves station</small><code>in-transit</code></div></li>
+          <li><span class="journey-number">5</span><div><strong>Receive</strong><small>Packing intake</small><code>received-for-packing</code></div></li>
+          <li><span class="journey-number">6</span><div><strong>Offload</strong><small>Contents removed</small><code>offloaded-to-clean</code></div></li>
+        </ol>
+        <div class="explanation-grid">
+          <article class="plain-panel"><h3>Why a known QR can still be rejected</h3><p>The label only identifies the tote. The current record must also be in the correct stage. Outbound additionally requires at least one product link and a nonblank destination on every link.</p></article>
+          <article class="plain-panel"><h3>Why reuse stays blocked</h3><p>A tote is not finished when Outbound ends. Receiving and offload must be confirmed before cleaning. Only <code>offloaded-to-clean</code> releases the QR for another cycle.</p></article>
+        </div>
+      </section>
+
+      <section class="manual-section" id="equipment" data-search-title="Equipment scale cabinet auger water QR reader">
+        <div class="section-heading"><div><h2>Know the equipment</h2><p>Inbound and Outbound are mirrored around one larger ice machine. Choose a path below to see how the tote, auger, ice, and water move together.</p></div></div>
+        <div class="equipment-anatomy-shell">
+          <iframe class="equipment-anatomy" src="./anatomy/index.html" title="Interactive anatomy of the Inbound and Outbound Tote dispensing stations" loading="lazy" data-anatomy-frame></iframe>
+          <figure class="equipment-print-figure"><img src="./assets/dispensing-flow-annotated.png" alt="Annotated ice and water dispensing assembly showing both material paths into the tote"><figcaption>Ice and water paths into the tote</figcaption></figure>
+        </div>
+        <div class="equipment-list equipment-list-grid">
+          <article><span class="item-index">A</span><div><h3>Roller lanes and doors</h3><p>Totes travel below each dispenser. Empty totes enter through the Inbound door; completed loaded totes leave through the Outbound door.</p></div></article>
+          <article><span class="item-index">B</span><div><h3>Scale and indicator</h3><p>Each mirrored station stops its tote on a scale. Live weight starts, stops, settles, and saves each material stage.</p></div></article>
+          <article><span class="item-index">C</span><div><h3>Reversible ice auger</h3><p>One central screw conveyor feeds both stations. It runs right for Inbound and left for Outbound, then stops early to allow residual ice to fall.</p></div></article>
+          <article><span class="item-index">D</span><div><h3>Local water delivery</h3><p>Each station has its own regulated valve and nozzle. Water is controlled by measured weight, independently from auger direction.</p></div></article>
+          <article><span class="item-index">E</span><div><h3>Automatic cabinet</h3><p>The mirrored cabinets contain power, state indicators, START, and STOP. The cabinet state must match what is physically happening at the tote.</p></div></article>
+          <article><span class="item-index">F</span><div><h3>QR reader and station screen</h3><p>BLE is preferred. Browser camera and manual Tote ID entry are fallback methods only when the machine requests the ID.</p></div></article>
+        </div>
+        <div class="cabinet-pair">
+          <figure><img src="./assets/inbound-control-cabinet.png" alt="Inbound automatic control cabinet"><figcaption>Inbound cabinet</figcaption></figure>
+          <figure><img src="./assets/outbound-control-cabinet.png" alt="Outbound automatic control cabinet"><figcaption>Outbound cabinet</figcaption></figure>
+        </div>
+      </section>
+
+      <section class="manual-section station-section" id="inbound" data-search-title="Inbound station empty tote ice water QR instructions">
+        <div class="section-heading station-heading">
+          <div><span class="badge station-badge">Empty tote</span><h2>Inbound station</h2><p>Inbound records the empty tote, dispenses ice first, then water, and creates the active database cycle.</p></div>
+          <div class="material-sequence" aria-label="Inbound automatic sequence"><span>Ice</span><i></i><span>Settle</span><i></i><span>Water</span><i></i><span>Settle</span><i></i><span>QR</span></div>
+        </div>
+        <div class="preflight-block"><h3>Before pressing START</h3><div class="preflight-grid"><div><strong>Empty tote</strong><span>No fish or product inside.</span></div><div><strong>Minimum weight</strong><span>The tote must read more than 5 kg.</span></div><div><strong>Clear scale</strong><span>No contact with frame or hose.</span></div><div><strong>IDLE state</strong><span>Indicator 1 off; screen says ready.</span></div></div></div>
+        <div class="interface-layout">
+          <figure class="screen-figure"><div class="screen-shot"><img src="./assets/inbound-web-interface.png" alt="Current Inbound station screen with connection status, QR controls, current status, history, and settings"><span class="screen-marker marker-connections">1</span><span class="screen-marker marker-scan">2</span><span class="screen-marker marker-manual">3</span><span class="screen-marker marker-status">4</span><span class="screen-marker marker-history">5</span><span class="screen-marker marker-settings">6</span></div><figcaption>Current Inbound screen</figcaption></figure>
+          <ol class="screen-key">
+            <li><span>1</span><div><strong>Connections</strong><p>Both chips must be green before a cycle.</p></div></li><li><span>2</span><div><strong>Scan QR Code</strong><p>Browser-camera fallback. Use only at <code>WAITING_TOTE_ID</code>.</p></div></li><li><span>3</span><div><strong>Manual Tote ID</strong><p>Fallback when the printed ID is readable but scanning fails.</p></div></li><li><span>4</span><div><strong>Current Status</strong><p>Watch live weight, state, Tote ID, and saved material weights.</p></div></li><li><span>5</span><div><strong>History &amp; Log</strong><p>Confirm the completed record reached the backend.</p></div></li><li><span>6</span><div><strong>Settings</strong><p>Supervisor-only dispensing values.</p></div></li>
+          </ol>
+        </div>
+        <ol class="procedure-steps">
+          <li><span class="step-number">1</span><div><h3>Place and center the empty tote</h3><p>Wait until the physical scale and station screen are stable.</p><small>You should see: <code>IDLE — READY</code>.</small></div></li>
+          <li><span class="step-number">2</span><div><h3>Press START once</h3><p>The machine saves the empty tote weight, tares the stage, and starts the ice auger.</p><small>You should see: <code>DISPENSING_ICE</code> and Indicator 1 fast blinking.</small></div></li>
+          <li><span class="step-number">3</span><div><h3>Leave the tote still during ice settling</h3><p>The auger stops early on purpose. Residual ice keeps falling while the scale settles and the final ice weight is saved.</p><small>You should see: <code>SETTLING_ICE</code>. START does nothing here.</small></div></li>
+          <li><span class="step-number">4</span><div><h3>Wait through water and water settling</h3><p>The valve opens to the water target, closes, then the controller waits for the water and scale movement to settle.</p><small>You should see: <code>DISPENSING_WATER</code>, then <code>SETTLING_WATER</code>.</small></div></li>
+          <li><span class="step-number">5</span><div><h3>Scan the tote only when asked</h3><p>At <code>WAITING_TOTE_ID</code>, scan with the BLE reader. Use the camera button or manual entry only as fallback.</p><small>You should see: the Tote ID appear in Current Status.</small></div></li>
+          <li><span class="step-number">6</span><div><h3>Confirm completion before removing the tote</h3><p>Open History &amp; Log and verify the tote appears in recent Inbound records.</p><small>You should see: <code>COMPLETED</code>, then the machine returns to IDLE.</small></div></li>
+        </ol>
+        <div class="station-rules"><div class="do-panel"><h3>Do</h3><ul><li>Keep the tote still through both settling stages.</li><li>Confirm the saved record before removing the tote.</li><li>Use pause only while material is actively flowing.</li></ul></div><div class="dont-panel"><h3>Do not</h3><ul><li>Do not scan before <code>WAITING_TOTE_ID</code>.</li><li>Do not press START repeatedly during settling.</li><li>Do not reuse a tote whose previous cycle is unfinished.</li></ul></div></div>
+      </section>
+
+      <section class="manual-section" id="linking" data-search-title="Product line destination linking before outbound">
+        <div class="section-heading"><div><h2>Product and destination</h2><p>This assignment connects the tote to production and is mandatory before Outbound.</p></div></div>
+        <ol class="handoff-steps">
+          <li><span>1</span><div><h3>Scan the Inbound-ready tote</h3><p>Use the product-link station. The active tote record must be <code>inbound-ready</code> or already <code>product-linked</code>.</p></div></li><li><span>2</span><div><h3>Select the active product line</h3><p>Choose the line and product that physically match the tote.</p></div></li><li><span>3</span><div><h3>Confirm the destination</h3><p>Every linked line needs a nonblank destination. A product without a destination is incomplete.</p></div></li><li><span>4</span><div><h3>Verify the link</h3><p>The tote becomes <code>product-linked</code>. Outbound still validates every link again before accepting the QR.</p></div></li>
+        </ol>
+        <div class="alert warning-rule" role="note"><svg class="icon"><use href="./assets/icons.svg#triangle-alert"></use></svg><div><strong>Do not guess a destination.</strong><span>If the physical destination is unknown, stop and ask the supervisor. Incorrect traceability is harder to repair after Outbound.</span></div></div>
+      </section>
+
+      <section class="manual-section station-section" id="outbound" data-search-title="Outbound station loaded tote fish water ice QR instructions">
+        <div class="section-heading station-heading"><div><span class="badge station-badge">Loaded tote</span><h2>Outbound station</h2><p>Outbound validates the tote assignment, records product weight, dispenses water first, then ice, and marks the tote for dispatch.</p></div><div class="material-sequence" aria-label="Outbound automatic sequence"><span>Water</span><i></i><span>Settle</span><i></i><span>Ice</span><i></i><span>Settle</span><i></i><span>QR</span></div></div>
+        <div class="preflight-block"><h3>Before pressing START</h3><div class="preflight-grid"><div><strong>Loaded tote</strong><span>Product is fully inside and stable.</span></div><div><strong>Completed Inbound</strong><span>The tote has an active Inbound record.</span></div><div><strong>Product linked</strong><span>At least one product line is assigned.</span></div><div><strong>Destination complete</strong><span>Every link has a destination.</span></div></div></div>
+        <div class="interface-layout interface-layout-reverse">
+          <figure class="screen-figure"><div class="screen-shot"><img src="./assets/outbound-web-interface.png" alt="Current Outbound station screen with connection status, QR controls, current status, fish weight, history, and settings"><span class="screen-marker marker-connections">1</span><span class="screen-marker marker-scan">2</span><span class="screen-marker marker-manual">3</span><span class="screen-marker marker-status">4</span><span class="screen-marker marker-history">5</span><span class="screen-marker marker-settings">6</span></div><figcaption>Current Outbound screen</figcaption></figure>
+          <ol class="screen-key"><li><span>1</span><div><strong>Connections</strong><p>Server and Machine must both show Connected.</p></div></li><li><span>2</span><div><strong>Scan QR Code</strong><p>Camera fallback during the QR request.</p></div></li><li><span>3</span><div><strong>Manual Tote ID</strong><p>Fallback when the printed ID can be read.</p></div></li><li><span>4</span><div><strong>Current Status</strong><p>Shows live weight, fish weight, and saved Outbound materials.</p></div></li><li><span>5</span><div><strong>History &amp; Log</strong><p>Confirms the Outbound update reached the backend.</p></div></li><li><span>6</span><div><strong>Settings</strong><p>Supervisor-only Outbound targets and compensation.</p></div></li></ol>
+        </div>
+        <ol class="procedure-steps">
+          <li><span class="step-number">1</span><div><h3>Place and center the loaded tote</h3><p>Keep all product inside the tote and wait for a stable gross weight.</p><small>You should see: <code>IDLE — READY</code>.</small></div></li><li><span class="step-number">2</span><div><h3>Press START once</h3><p>The controller begins the Outbound sequence with water.</p><small>You should see: <code>DISPENSING_WATER</code>.</small></div></li><li><span class="step-number">3</span><div><h3>Leave the tote still during water settling</h3><p>The valve closes at target and the final water addition is saved only after movement settles.</p><small>You should see: <code>SETTLING_WATER</code>. START does nothing here.</small></div></li><li><span class="step-number">4</span><div><h3>Wait through ice and ice settling</h3><p>The auger stops early using learned residual-tail compensation. Let all remaining ice fall.</p><small>You should see: <code>DISPENSING_ICE</code>, then <code>SETTLING_ICE</code>.</small></div></li><li><span class="step-number">5</span><div><h3>Scan the Tote ID</h3><p>At <code>WAITING_TOTE_ID</code>, scan the same physical tote. The backend validates lifecycle, product links, and destinations.</p><small>You should see: Tote ID and calculated Fish Weight populate.</small></div></li><li><span class="step-number">6</span><div><h3>Confirm and dispatch</h3><p>Verify the tote appears in recent Outbound records before it leaves the station.</p><small>You should see: <code>COMPLETED</code>, then lifecycle advances toward <code>in-transit</code>.</small></div></li>
+        </ol>
+        <div class="station-rules"><div class="do-panel"><h3>Do</h3><ul><li>Check product and destination before starting.</li><li>Keep the tote centered through both settling stages.</li><li>Stop and investigate an impossible fish weight.</li></ul></div><div class="dont-panel"><h3>Do not</h3><ul><li>Do not bypass a rejected Tote ID.</li><li>Do not dispatch before the recent record appears.</li><li>Do not assume a known QR is Outbound-ready.</li></ul></div></div>
+      </section>
+
+      <section class="manual-section" id="receiving" data-search-title="Receiving packing offload cleaning release QR reuse">
+        <div class="section-heading"><div><h2>Receiving and offload</h2><p>Outbound is not the end of the cycle. Two packing confirmations are still required.</p></div></div>
+        <div class="receiving-flow"><article><span>1</span><div><h3>Confirm receiving</h3><p>At the receiving station, scan an <code>in-transit</code> tote and confirm arrival.</p><code>received-for-packing</code></div></article><article><span>2</span><div><h3>Confirm offload</h3><p>After the contents are physically removed, scan and confirm offload.</p><code>offloaded-to-clean</code></div></article><article><span>3</span><div><h3>Send to cleaning</h3><p>The previous cycle is now closed. The same QR may be used again only after this point.</p><code>QR released</code></div></article></div>
+        <div class="alert critical-rule" role="note"><svg class="icon"><use href="./assets/icons.svg#triangle-alert"></use></svg><div><strong>Never mark offload early.</strong><span><code>offloaded-to-clean</code> means the physical contents were removed. It is not a general reset button.</span></div></div>
+      </section>
+
+      <section class="manual-section" id="controls" data-search-title="START pause resume STOP cancel controls behavior">
+        <div class="section-heading"><div><h2>Pause, resume, and stop</h2><p>START pauses only while ice or water is actively dispensing. STOP cancels the active cycle.</p></div></div>
+        <div class="control-cards"><article class="control-card control-start"><svg class="icon"><use href="./assets/icons.svg#play"></use></svg><div><h3>START in IDLE</h3><p>Begins a new automatic cycle when weight and machine checks pass.</p></div></article><article class="control-card control-pause"><svg class="icon"><use href="./assets/icons.svg#pause"></use></svg><div><h3>START while dispensing</h3><p>Stops the active dispenser and enters <code>PAUSED</code>. Press START again to resume the same material.</p></div></article><article class="control-card control-stop"><svg class="icon"><use href="./assets/icons.svg#square"></use></svg><div><h3>STOP at any active stage</h3><p>Cancels the cycle. Do not treat canceled weights as a completed record.</p></div></article></div>
+        <div class="table-wrap"><table class="table control-table"><thead><tr><th>Current state</th><th>Press START</th><th>Press STOP</th></tr></thead><tbody><tr><td><code>IDLE</code></td><td>Start a cycle</td><td>No active cycle</td></tr><tr><td><code>DISPENSING_ICE</code></td><td>Pause ice</td><td>Cancel cycle</td></tr><tr><td><code>DISPENSING_WATER</code></td><td>Pause water</td><td>Cancel cycle</td></tr><tr><td><code>PAUSED</code></td><td>Resume saved stage</td><td>Cancel cycle</td></tr><tr><td><code>SETTLING_ICE</code> / <code>SETTLING_WATER</code></td><td>No action</td><td>Cancel cycle</td></tr><tr><td><code>WAITING_TOTE_ID</code></td><td>No action</td><td>Cancel cycle</td></tr></tbody></table></div>
+        <div class="pause-example"><h3>Example: the tote shifts while water is flowing</h3><ol><li>Press START once. The water valve closes and state becomes <code>PAUSED</code>.</li><li>Correct the tote position without removing it from the scale.</li><li>Press START once. Water resumes from the current measured weight.</li><li>When the valve closes automatically, leave the tote alone during <code>SETTLING_WATER</code>.</li></ol></div>
+      </section>
+
+      <section class="manual-section" id="states" data-search-title="Machine states indicator lights blink patterns BLE QR">
+        <div class="section-heading"><div><h2>Watch the lights before you act</h2><p>Choose an indicator and a machine condition. The cabinet below repeats the same on-and-off timing generated by the controller firmware.</p></div></div>
+
+        <div class="light-demo" data-light-demo>
+          <figure class="cabinet-preview">
+            <div class="cabinet-crop">
+              <img src="./assets/inbound-control-cabinet.png" alt="Inbound Tote control cabinet with the Need ID and Ready indicator lights" width="1122" height="1402" loading="lazy">
+              <span class="cabinet-lamp cabinet-lamp-machine pattern-fast is-focused" data-cabinet-lamp="machine" aria-hidden="true"><span></span></span>
+              <span class="cabinet-lamp cabinet-lamp-ble pattern-solid" data-cabinet-lamp="ble" aria-hidden="true"><span></span></span>
+            </div>
+            <figcaption><strong>Inbound cabinet shown.</strong> Indicator 1 is the left <b>Need ID</b> lamp. Indicator 2 is the right <b>Ready</b> lamp. Outbound uses the same positions and timing.</figcaption>
+          </figure>
+
+          <div class="light-demo-controls">
+            <div class="light-channel-tabs join" role="tablist" aria-label="Choose an indicator">
+              <button class="btn join-item light-channel-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="machinePatterns" data-light-channel="machine"><span>Indicator 1</span>Machine state</button>
+              <button class="btn join-item light-channel-tab" type="button" role="tab" aria-selected="false" aria-controls="blePatterns" data-light-channel="ble"><span>Indicator 2</span>BLE QR reader</button>
+            </div>
+
+            <div class="light-pattern-group" id="machinePatterns" role="group" aria-label="Indicator 1 patterns" data-pattern-group="machine">
+              <button class="btn light-pattern-button is-active" type="button" aria-pressed="true" data-pattern="fast"><span class="pattern-dot"></span><span><b>Dispensing</b><small>Fast blink</small></span></button>
+              <button class="btn light-pattern-button" type="button" aria-pressed="false" data-pattern="medium"><span class="pattern-dot"></span><span><b>Settling</b><small>Medium blink</small></span></button>
+              <button class="btn light-pattern-button" type="button" aria-pressed="false" data-pattern="short"><span class="pattern-dot"></span><span><b>Paused</b><small>Short flash</small></span></button>
+              <button class="btn light-pattern-button" type="button" aria-pressed="false" data-pattern="slow"><span class="pattern-dot"></span><span><b>Waiting for QR</b><small>Slow blink</small></span></button>
+              <button class="btn light-pattern-button" type="button" aria-pressed="false" data-pattern="solid"><span class="pattern-dot"></span><span><b>Completed</b><small>Solid on</small></span></button>
+              <button class="btn light-pattern-button" type="button" aria-pressed="false" data-pattern="error"><span class="pattern-dot pattern-dot-error"></span><span><b>Canceled / Error</b><small>Triple flash</small></span></button>
+              <button class="btn light-pattern-button" type="button" aria-pressed="false" data-pattern="off"><span class="pattern-dot pattern-dot-off"></span><span><b>Idle</b><small>Off</small></span></button>
+            </div>
+
+            <div class="light-pattern-group" id="blePatterns" role="group" aria-label="Indicator 2 patterns" data-pattern-group="ble" hidden>
+              <button class="btn light-pattern-button is-active" type="button" aria-pressed="true" data-pattern="solid"><span class="pattern-dot"></span><span><b>Connected</b><small>Solid on</small></span></button>
+              <button class="btn light-pattern-button" type="button" aria-pressed="false" data-pattern="slow"><span class="pattern-dot"></span><span><b>Searching</b><small>Slow blink</small></span></button>
+              <button class="btn light-pattern-button" type="button" aria-pressed="false" data-pattern="off"><span class="pattern-dot pattern-dot-off"></span><span><b>Not initialized</b><small>Off</small></span></button>
+            </div>
+
+            <div class="light-explanation" aria-live="polite" aria-atomic="true">
+              <div class="light-explanation-head"><div><h3 id="lightPatternTitle">Dispensing ice or water</h3><code id="lightPatternState">DISPENSING_ICE / DISPENSING_WATER</code></div><button class="btn light-replay" id="restartLightPattern" type="button"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#play"></use></svg>Restart pattern</button></div>
+              <dl class="light-facts"><div><dt>What you see</dt><dd id="lightPatternTiming">250 ms on, then 250 ms off.</dd></div><div><dt>What it means</dt><dd id="lightPatternMeaning">Ice or water is actively dispensing.</dd></div><div><dt>What to do</dt><dd id="lightPatternAction">Keep the tote centered. Press START only if you need to pause.</dd></div></dl>
+              <div class="light-timeline" aria-label="One complete light pattern cycle"><div class="light-timeline-label"><span>One complete cycle</span><span id="lightPatternCycle">500 ms</span></div><div class="light-ticks" id="lightPatternTicks" style="--tick-count: 2"><span class="is-on"></span><span></span></div><div class="light-timeline-scale"><span>Starts</span><span>Each block = 250 ms</span><span>Repeats</span></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="light-reference">
+          <h3>Quick reference</h3>
+          <p>Always confirm the screen state when available. The light tells you the category; the screen gives the exact state.</p>
+          <div class="state-columns"><div><h4>Indicator 1 · Machine state</h4><div class="table-wrap"><table class="table state-table"><thead><tr><th>Pattern</th><th>State</th><th>Operator action</th></tr></thead><tbody><tr><td><span class="lamp lamp-off"></span>Off</td><td><code>IDLE</code></td><td>Ready for a tote.</td></tr><tr><td><span class="lamp lamp-fast"></span>250 ms on / 250 ms off</td><td>Dispensing ice or water</td><td>START may pause.</td></tr><tr><td><span class="lamp lamp-medium"></span>500 ms on / 500 ms off</td><td>Settling ice or water</td><td>Wait. Do not move the tote.</td></tr><tr><td><span class="lamp lamp-short"></span>500 ms on / 2.5 s off</td><td><code>PAUSED</code></td><td>Correct the issue; START resumes.</td></tr><tr><td><span class="lamp lamp-slow"></span>1 s on / 1 s off</td><td><code>WAITING_TOTE_ID</code></td><td>Scan the tote QR now.</td></tr><tr><td><span class="lamp lamp-solid"></span>Solid on</td><td><code>COMPLETED</code></td><td>Confirm the saved record.</td></tr><tr><td><span class="lamp lamp-error"></span>3 × 250 ms flashes, then 3.75 s off</td><td><code>CANCELED</code> or <code>ERROR</code></td><td>Inspect before restarting.</td></tr></tbody></table></div></div><div><h4>Indicator 2 · BLE QR reader</h4><div class="table-wrap"><table class="table state-table"><thead><tr><th>Pattern</th><th>State</th><th>Operator action</th></tr></thead><tbody><tr><td><span class="lamp lamp-solid"></span>Solid on</td><td>Reader connected</td><td>Scan when requested.</td></tr><tr><td><span class="lamp lamp-slow"></span>1 s on / 1 s off</td><td>Scanning, connecting, or lost</td><td>Wait; use the camera fallback if needed.</td></tr><tr><td><span class="lamp lamp-off"></span>Off</td><td>Reader not initialized</td><td>No QR scan is available yet.</td></tr></tbody></table></div></div></div>
+        </div>
+      </section>
+
+      <section class="manual-section" id="troubleshooting" data-search-title="Troubleshooting symptoms errors disconnected weight QR rejection water ice">
+        <div class="section-heading"><div><h2>Troubleshooting</h2><p>Start with what you can see. Correct the physical or lifecycle cause; never bypass a validation message.</p></div></div>
+        <div class="troubleshooting-list">
+          <details class="collapse collapse-arrow" open><summary class="collapse-title"><span>Server shows Disconnected</span><small>Network or backend</small></summary><div class="collapse-content trouble-grid"><div><b>What it means</b><p>The screen cannot reach the Tote backend.</p></div><div><b>What to do</b><p>Check plant network and wait 30 seconds. Do not begin a new cycle.</p></div><div><b>Call a supervisor when</b><p>Other station screens are also offline or the status does not recover.</p></div></div></details>
+          <details class="collapse collapse-arrow"><summary class="collapse-title"><span>Machine shows Disconnected or Waiting</span><small>Controller link</small></summary><div class="collapse-content trouble-grid"><div><b>What it means</b><p>The backend is not receiving station-controller updates.</p></div><div><b>What to do</b><p>Confirm cabinet power and controller network connection. Keep the scale clear.</p></div><div><b>Call a supervisor when</b><p>The cabinet is powered but Machine never becomes Connected.</p></div></div></details>
+          <details class="collapse collapse-arrow"><summary class="collapse-title"><span>START does nothing</span><small>State or weight check</small></summary><div class="collapse-content trouble-grid"><div><b>What it means</b><p>The machine is not IDLE, the starting weight is invalid, or START is intentionally ignored.</p></div><div><b>What to do</b><p>Read Current Status. During settling or <code>WAITING_TOTE_ID</code>, wait or scan instead.</p></div><div><b>Call a supervisor when</b><p>State is IDLE, weight is valid and stable, and START still has no effect.</p></div></div></details>
+          <details class="collapse collapse-arrow"><summary class="collapse-title"><span>Weight is blank, jumping, or clearly wrong</span><small>Scale or obstruction</small></summary><div class="collapse-content trouble-grid"><div><b>What it means</b><p>The scale reading is unavailable or something is loading the scale incorrectly.</p></div><div><b>What to do</b><p>Stop. Center the tote and remove contact with rails, hoses, or frame.</p></div><div><b>Call a supervisor when</b><p>The empty scale remains wrong or a known load reads incorrectly.</p></div></div></details>
+          <details class="collapse collapse-arrow"><summary class="collapse-title"><span>The ice auger stops before the target</span><small>Usually normal</small></summary><div class="collapse-content trouble-grid"><div><b>What it means</b><p>The controller is predicting residual ice that will keep falling after STOP.</p></div><div><b>What to do</b><p>Wait through <code>SETTLING_ICE</code>. Judge the settled final weight, not the stop-request weight.</p></div><div><b>Call a supervisor when</b><p>The final settled ice is repeatedly far from target.</p></div></div></details>
+          <details class="collapse collapse-arrow"><summary class="collapse-title"><span>Water does not flow</span><small>Supply, air, or valve</small></summary><div class="collapse-content trouble-grid"><div><b>What it means</b><p>The valve command may be active but water or air pressure is unavailable.</p></div><div><b>What to do</b><p>Press STOP. Check the regulated water supply and visible pressure condition.</p></div><div><b>Call a supervisor when</b><p>Supply is available but the valve still does not deliver water.</p></div></div></details>
+          <details class="collapse collapse-arrow"><summary class="collapse-title"><span>The QR does not scan</span><small>BLE, camera, or timing</small></summary><div class="collapse-content trouble-grid"><div><b>What it means</b><p>The machine may not be requesting an ID, the BLE reader may be searching, or the label may be damaged.</p></div><div><b>What to do</b><p>Wait for <code>WAITING_TOTE_ID</code>. Try BLE again, then browser camera, then manual Tote ID.</p></div><div><b>Call a supervisor when</b><p>The label is unreadable or all three input methods fail.</p></div></div></details>
+          <details class="collapse collapse-arrow"><summary class="collapse-title"><span>Inbound says the tote already has an active cycle</span><small>Reuse blocked</small></summary><div class="collapse-content trouble-grid"><div><b>What it means</b><p>The previous record has not reached <code>offloaded-to-clean</code>.</p></div><div><b>What to do</b><p>Find the tote in Viewer and complete the missing receiving or offload step.</p></div><div><b>Call a supervisor when</b><p>The physical tote is empty but its system record shows a different location or stage.</p></div></div></details>
+          <details class="collapse collapse-arrow"><summary class="collapse-title"><span>Outbound rejects a known Tote ID</span><small>Lifecycle or assignment</small></summary><div class="collapse-content trouble-grid"><div><b>What it means</b><p>The tote exists, but is not ready for Outbound.</p></div><div><b>What to do</b><p>Check completed Inbound, at least one product link, and a destination on every link.</p></div><div><b>Call a supervisor when</b><p>All requirements look correct but the rejection continues.</p></div></div></details>
+          <details class="collapse collapse-arrow"><summary class="collapse-title"><span>Indicator 1 triple-flashes</span><small>Canceled or error</small></summary><div class="collapse-content trouble-grid"><div><b>What it means</b><p>The cycle was canceled or the controller detected an error.</p></div><div><b>What to do</b><p>Read the station log. Verify dispensers are off and inspect the tote and scale before restarting.</p></div><div><b>Call a supervisor when</b><p>The cause is not obvious, material continued flowing, or the same error repeats.</p></div></div></details>
+          <details class="collapse collapse-arrow"><summary class="collapse-title"><span>The physical tote and system record disagree</span><small>Traceability stop</small></summary><div class="collapse-content trouble-grid"><div><b>What it means</b><p>The wrong QR may have been scanned or a physical handoff was not recorded.</p></div><div><b>What to do</b><p>Stop moving the tote. Record the physical location and check Viewer and station history.</p></div><div><b>Call a supervisor when</b><p>Always. Do not edit, reset, or close a record without identifying the real tote.</p></div></div></details>
+        </div>
+      </section>
+
+      <section class="manual-section" id="rules" data-search-title="Do and do not operator rules safety traceability">
+        <div class="section-heading"><div><h2>Do and do not</h2><p>These rules protect weight accuracy, equipment, and traceability.</p></div></div>
+        <div class="rules-board"><article class="do-panel"><h3><svg class="icon"><use href="./assets/icons.svg#check"></use></svg>Do</h3><ul><li>Read the machine state before pressing a button.</li><li>Keep the tote centered and untouched during settling.</li><li>Confirm both connections before each cycle.</li><li>Scan only the QR attached to the physical tote on the scale.</li><li>Verify History &amp; Log before moving the tote onward.</li><li>Stop and ask when physical reality and the record disagree.</li></ul></article><article class="dont-panel"><h3><svg class="icon"><use href="./assets/icons.svg#circle-x"></use></svg>Do not</h3><ul><li>Do not control ice by time or estimate it by eye.</li><li>Do not move the tote during <code>SETTLING_ICE</code> or <code>SETTLING_WATER</code>.</li><li>Do not press START repeatedly when the machine is waiting for QR.</li><li>Do not bypass missing product or destination data.</li><li>Do not use <code>offloaded-to-clean</code> as a reset.</li><li>Do not continue after an impossible weight or unknown error.</li></ul></article></div>
+      </section>
+
+      <section class="manual-section supervisor-section" id="supervisor" data-search-title="Supervisor settings predictive ice stop settling targets manual mode">
+        <div class="section-heading"><div><span class="badge supervisor-badge">Supervisor only</span><h2>Settings and manual mode</h2><p>These controls change how the machine dispenses or how lifecycle exceptions are resolved.</p></div></div>
+        <div class="alert supervisor-warning" role="note"><svg class="icon"><use href="./assets/icons.svg#info"></use></svg><div><strong>Operators should not change settings.</strong><span>Record every change, station, old value, new value, reason, and result.</span></div></div>
+        <div class="supervisor-grid"><article><h3>Dispensing targets</h3><p>Ice and water targets are measured by weight. Confirm the correct station and product requirement before changing them.</p></article><article><h3>Predictive ice stop</h3><p>The controller requests STOP at <code>target ice − expected residual tail</code>. After settling, it learns the difference between stop-request weight and final weight.</p></article><article><h3>Settling period</h3><p>Both materials use a settling state. The saved value is the final stable measurement, not the instant the auger or valve stops.</p></article><article><h3>Lifecycle exceptions</h3><p>Never delete or close a record just to make a QR reusable. Find the missing physical stage and complete it through the correct station.</p></article></div>
+        <div class="manual-mode-layout"><figure class="feature-figure"><img src="./assets/manual-control-panel.png" alt="Manual control panel with Auto Manual selector and separate ice and water controls"><figcaption>Manual control panel</figcaption></figure><div><div class="danger-banner"><strong>Manual mode has no automatic target stop.</strong><span>Use only when automatic operation has failed and a supervisor owns the decision.</span></div><ol class="compact-steps"><li>Confirm automatic mode cannot be recovered safely.</li><li>Move the selector to Manual.</li><li>Watch the physical scale continuously.</li><li>Control water and ice with their dedicated start and stop controls.</li><li>Account for residual ice after the auger stop command.</li><li>Return the selector to Auto.</li><li>Verify whether a valid database record exists. Manual dispensing does not prove a completed automatic cycle.</li></ol></div></div>
+      </section>
+
+      <section class="manual-section quick-reference-section" id="quick-reference" data-search-title="Printable quick reference card inbound outbound controls">
+        <div class="section-heading"><div><h2>Printable quick card</h2><p>Post this near the stations for normal operation. Use the full manual for errors.</p></div></div>
+        <div class="quick-reference"><article><header><span>IN</span><div><h3>Inbound</h3><p>Empty tote</p></div></header><ol><li>Connections green; scale stable.</li><li>Center empty tote.</li><li>Press START once.</li><li>Wait: ice, settle, water, settle.</li><li>At <code>WAITING_TOTE_ID</code>, scan QR.</li><li>Confirm recent record; remove tote.</li></ol></article><article><header><span>LINK</span><div><h3>Product link</h3><p>Before Outbound</p></div></header><ol><li>Scan Inbound-ready tote.</li><li>Select correct active product line.</li><li>Confirm destination on every link.</li><li>Verify <code>product-linked</code>.</li></ol></article><article><header><span>OUT</span><div><h3>Outbound</h3><p>Loaded tote</p></div></header><ol><li>Connections green; scale stable.</li><li>Center loaded tote.</li><li>Press START once.</li><li>Wait: water, settle, ice, settle.</li><li>At <code>WAITING_TOTE_ID</code>, scan QR.</li><li>Confirm recent record; dispatch tote.</li></ol></article><article><header><span>END</span><div><h3>Receive and release</h3><p>Close the cycle</p></div></header><ol><li>Receive only <code>in-transit</code> tote.</li><li>Remove contents physically.</li><li>Confirm offload.</li><li>Verify <code>offloaded-to-clean</code>.</li></ol></article></div>
+        <div class="quick-controls"><div><strong>START during dispensing</strong><span>Pause or resume</span></div><div><strong>START during settling or QR wait</strong><span>No action</span></div><div><strong>STOP</strong><span>Cancel active cycle</span></div><div><strong>Triple flash</strong><span>Canceled or error</span></div></div>
+      </section>
+
+      <footer class="manual-footer"><p><strong>Tote Operations Manual</strong> · Floor reference for Inbound, Outbound, and the complete tote lifecycle.</p><p>When the physical tote and system record disagree, stop and contact the supervisor.</p></footer>
+    </main>
+  </div>
+
+  <button class="btn btn-circle back-to-top" id="backToTop" type="button" aria-label="Back to top"><svg class="icon"><use href="./assets/icons.svg#arrow-up"></use></svg></button>
+  <script src="./manual.js" defer></script>
+</body>
+</html>
