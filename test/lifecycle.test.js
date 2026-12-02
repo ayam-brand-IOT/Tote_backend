@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { transitions, hasDestination, lifecycleRoute } = require('../lifecycle');
 
-function harness(status, links = [{ destination: 'F1' }]) {
+function harness(status, links = [{ destination: 'F1' }], otherCycles = []) {
   const routes = new Map();
   const writes = [];
   const events = [];
@@ -17,6 +17,7 @@ function harness(status, links = [{ destination: 'F1' }]) {
     query: async (sql, params) => {
       if (sql.includes('FROM tote_assets')) return [[{ tote_id: 'T001', status: 'active' }]];
       if (sql.includes('SELECT destination FROM tote_line')) return [links];
+      if (sql.includes('id <> ?')) return [otherCycles.filter(r => r.status !== 'offloaded-to-clean')];
       if (sql.startsWith('SELECT') && sql.includes('FROM totes'))
         return [[record].filter(r => !sql.includes("status != 'offloaded-to-clean'") || r.status !== 'offloaded-to-clean')];
       writes.push({ sql, params });
@@ -95,4 +96,67 @@ test('delete rejects a cycle that advanced during confirmation', async () => {
   const res = await h.call('delete /api/totes/:id/cycles/:recordId', { expected_status: 'outbound-ready' });
   assert.equal(res.statusCode, 409);
   assert.equal(h.writes.length, 0);
+});
+
+// ── Manager status override ─────────────────────────────────────────────────
+const OVERRIDE = 'put /api/totes/:id/cycles/:recordId/status';
+
+test('manager override moves a tote back to an earlier station and records why', async () => {
+  const h = harness('outbound-ready');
+  const res = await h.call(OVERRIDE, { status: 'inbound-ready', expected_status: 'outbound-ready', reason: 'Outbound scale down' });
+  assert.equal(res.statusCode, 200);
+  assert.ok(h.writes[0].sql.startsWith('UPDATE totes SET status'));
+  assert.deepEqual([...h.writes[0].params], ['inbound-ready', 1]);
+  assert.ok(h.writes[1].sql.includes('INSERT INTO tote_status_overrides'));
+  assert.deepEqual([...h.writes[1].params].slice(0, 5), [1, 'T001', 'outbound-ready', 'inbound-ready', 'Outbound scale down']);
+  assert.ok(h.events.indexOf('commit') < h.events.indexOf('response'));
+});
+test('manager override can skip stages forward', async () => {
+  const h = harness('product-linked');
+  const res = await h.call(OVERRIDE, { status: 'in-transit', expected_status: 'product-linked', reason: 'Door camera missed the label' });
+  assert.equal(res.statusCode, 200);
+  assert.deepEqual([...h.writes[0].params], ['in-transit', 1]);
+});
+test('manager override needs a reason', async () => {
+  const h = harness('outbound-ready');
+  const res = await h.call(OVERRIDE, { status: 'inbound-ready', expected_status: 'outbound-ready', reason: '   ' });
+  assert.equal(res.statusCode, 400);
+  assert.equal(h.writes.length, 0);
+});
+test('manager override refuses a cycle that changed meanwhile', async () => {
+  const h = harness('outbound-ready');
+  const res = await h.call(OVERRIDE, { status: 'inbound-ready', expected_status: 'product-linked', reason: 'x' });
+  assert.equal(res.statusCode, 409);
+  assert.equal(h.writes.length, 0);
+});
+test('manager override rejects the same status and unknown ones', async () => {
+  const h = harness('outbound-ready');
+  assert.equal((await h.call(OVERRIDE, { status: 'outbound-ready', expected_status: 'outbound-ready', reason: 'x' })).statusCode, 400);
+  assert.equal((await h.call(OVERRIDE, { status: 'empty', expected_status: 'outbound-ready', reason: 'x' })).statusCode, 400);
+  assert.equal(h.writes.length, 0);
+});
+test('manager override will not strand an unlinked tote past linking, but can close it', async () => {
+  const stranded = harness('inbound-ready', []);
+  assert.equal((await stranded.call(OVERRIDE, { status: 'outbound-ready', expected_status: 'inbound-ready', reason: 'x' })).statusCode, 409);
+  assert.equal(stranded.writes.length, 0);
+  const closed = harness('inbound-ready', []);
+  assert.equal((await closed.call(OVERRIDE, { status: 'offloaded-to-clean', expected_status: 'inbound-ready', reason: 'Tote not used' })).statusCode, 200);
+});
+test('manager override cannot open a second cycle for the same tote', async () => {
+  const h = harness('offloaded-to-clean', [{ destination: 'F1' }], [{ id: 2, status: 'inbound-ready' }]);
+  const res = await h.call(OVERRIDE, { status: 'in-transit', expected_status: 'offloaded-to-clean', reason: 'Closed by mistake' });
+  assert.equal(res.statusCode, 409);
+  assert.equal(h.writes.length, 0);
+});
+test('manager override reopens a closed cycle when no other cycle is open', async () => {
+  const h = harness('offloaded-to-clean', [{ destination: 'F1' }], [{ id: 2, status: 'offloaded-to-clean' }]);
+  const res = await h.call(OVERRIDE, { status: 'received-for-packing', expected_status: 'offloaded-to-clean', reason: 'Closed by mistake' });
+  assert.equal(res.statusCode, 200);
+});
+test('manager override is management-only and not a public route', () => {
+  const source = fs.readFileSync(require.resolve('../index'), 'utf8');
+  assert.match(source, /app\.put\('\/api\/totes\/:id\/cycles\/:recordId\/status', requireManagement,/);
+  const start = source.indexOf('const PUBLIC_API_ROUTES');
+  const routes = vm.runInNewContext(source.slice(source.indexOf('[', start), source.indexOf('];', start) + 1));
+  assert.ok(!routes.some(([method, re]) => method === 'PUT' && re.test('/totes/T001/cycles/1/status')));
 });

@@ -343,6 +343,50 @@ app.delete('/api/totes/:id/cycles/:recordId', requireManagement, lifecycleRoute(
   res.json({ message: 'Tote cycle deleted', record_id: rows[0].id });
 }));
 
+// Manager override: put a cycle in any state, forward or back, to send a tote to
+// another station after something unexpected (a missed label, a station down).
+// Stations keep the strict sequence of PATCH /status; this route is
+// management-only and every change leaves a row in tote_status_overrides.
+const OVERRIDE_STATUSES = Object.keys(ALLOWED_TRANSITIONS).filter(s => s !== 'empty');
+// From product-linked on, stations refuse a tote without a line and destination,
+// so moving it there unlinked would only strand it.
+const OVERRIDE_NEEDS_LINK = ['product-linked', 'outbound-ready', 'in-transit', 'received-for-packing'];
+
+app.put('/api/totes/:id/cycles/:recordId/status', requireManagement, lifecycleRoute(db, async (req, res, connection) => {
+  const { id, recordId } = req.params;
+  const { status, expected_status } = req.body || {};
+  const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
+  if (!OVERRIDE_STATUSES.includes(status))
+    return res.status(400).json({ error: `Choose a status: ${OVERRIDE_STATUSES.join(', ')}.` });
+  if (!reason) return res.status(400).json({ error: 'Write why the status is being changed.' });
+  if (reason.length > 255) return res.status(400).json({ error: 'Keep the reason under 255 characters.' });
+  if (!expected_status) return res.status(400).json({ error: 'The displayed cycle status is required.' });
+
+  const [rows] = await connection.query('SELECT id, tote_id, status FROM totes WHERE id = ? AND tote_id = ? FOR UPDATE', [recordId, id]);
+  if (!rows.length) return res.status(404).json({ error: 'This cycle no longer exists.' });
+  const record = rows[0];
+  if (cycleChanged(req, res, record)) return;
+  if (record.status === status) return res.status(400).json({ error: `Cycle #${record.id} is already ${status}.` });
+
+  // One open cycle per physical tote: reopening must not create a second one.
+  if (status !== 'offloaded-to-clean') {
+    const [open] = await connection.query(
+      "SELECT id FROM totes WHERE tote_id = ? AND id <> ? AND status <> 'offloaded-to-clean' LIMIT 1", [id, record.id]);
+    if (open.length)
+      return res.status(409).json({ error: `${id} already has an open cycle (#${open[0].id}). Close that one before reopening this one.` });
+  }
+  if (OVERRIDE_NEEDS_LINK.includes(status) && !await hasDestination(connection, record.id))
+    return res.status(409).json({ error: `Link ${id} to a line with a destination before moving it to ${status}.` });
+
+  await connection.query('UPDATE totes SET status = ? WHERE id = ?', [status, record.id]);
+  await connection.query(
+    'INSERT INTO tote_status_overrides (tote_record_id, tote_id, from_status, to_status, reason, user_id, username) VALUES (?, ?, ?, ?, ?, ?, ?)',
+    [record.id, id, record.status, status, reason, req.user?.id ?? null, req.user?.username ?? null]);
+  req.afterLifecycleCommit(() => broadcastToBrowsers({
+    type: 'tote_status_override', toteId: id, recordId: record.id, from: record.status, to: status }));
+  res.json({ message: `${id} moved from ${record.status} to ${status}.`, record_id: record.id, from_status: record.status, status });
+}));
+
 app.post('/api/totes', lifecycleRoute(db, async (req, res, db) => {
   try {
     const { tote_id, tote_kg, water_kg, ice_kg, fish_kg, raw_kg, ice_out_kg, water_out_kg, temp_out } = req.body;
@@ -1437,6 +1481,25 @@ async function ensureSchema() {
       `);
       console.log("Migration: added FK totes.tote_id -> tote_assets.tote_id");
     }
+
+    // Manager status overrides (PUT /api/totes/:id/cycles/:recordId/status):
+    // who moved which cycle, from/to, and why. No FK to totes on purpose, so
+    // the record survives if the cycle is later deleted.
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS tote_status_overrides (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        tote_record_id INT NOT NULL,
+        tote_id VARCHAR(64) NOT NULL,
+        from_status VARCHAR(32) NOT NULL,
+        to_status VARCHAR(32) NOT NULL,
+        reason VARCHAR(255) NOT NULL,
+        user_id INT NULL,
+        username VARCHAR(100) NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_override_record (tote_record_id),
+        INDEX idx_override_tote (tote_id)
+      )
+    `);
 
     // Controlled vocabularies (destinations / fish types / sizes) managed in Config.
     await db.query(`

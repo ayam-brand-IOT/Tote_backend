@@ -13,6 +13,8 @@ async function initializeDatabase() {
     await connection.query('USE tote_db');
 
     // Drop in reverse FK order so we can recreate cleanly
+    // (tote_status_overrides is recreated by ensureSchema when the server starts)
+    await connection.query('DROP TABLE IF EXISTS tote_status_overrides');
     await connection.query('DROP TABLE IF EXISTS tote_line');
     await connection.query('DROP TABLE IF EXISTS line_product');
     await connection.query('DROP TABLE IF EXISTS `lines`');

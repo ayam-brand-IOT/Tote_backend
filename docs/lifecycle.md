@@ -12,6 +12,16 @@ Required sequence:
 - Destination updates cannot clear the destination.
 - Lifecycle writes run in a transaction and lock the physical tote inventory row, serializing concurrent requests for the same tote. HTTP success and station notifications follow commit.
 
+## Manager status override
+
+`PUT /api/totes/:id/cycles/:recordId/status` with `{ status, expected_status, reason }` lets a **management** user put a cycle in any state, forward or back, to send a tote to another station after something unexpected (a missed label, a station down). It is not a public route; stations keep using `PATCH /status`, which still enforces the sequence above.
+
+- `reason` is required (max 255 characters). Every change is stored in `tote_status_overrides` (cycle, tote, from, to, reason, user, time). That table has no foreign key to `totes`, so the record survives if the cycle is deleted later. It is created by `ensureSchema` when the server starts.
+- `expected_status` must match the stored state, or the request is refused with 409 (the cycle changed meanwhile).
+- `empty` is not offered: it is not a cycle state.
+- Moving to `product-linked`, `outbound-ready`, `in-transit` or `received-for-packing` still needs a product link with a destination on every link, because stations refuse a tote without one. Closing (`offloaded-to-clean`) does not.
+- Reopening is refused while the same physical tote has another open cycle, so there is never more than one.
+
 Existing inconsistent records are not automatically repaired. In particular, an older unfinished cycle blocks reuse even if a more recent cycle is closed. Resolve such records with an audited operational decision; do not delete history or mark it complete merely to bypass the check.
 
 Regression checks (Node.js with node:test support):
