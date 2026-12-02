@@ -58,6 +58,7 @@ app.post('/api/auth/login', async (req, res) => {
 // requires a valid token. Paths here are relative to the '/api' mount.
 const PUBLIC_API_ROUTES = [
   ['POST',  /^\/totes\/?$/],                              // inbound: create tote
+  ['GET',   /^\/stations\/health\/?$/],                    // station link diagnostics
   ['GET',   /^\/totes\/?$/],                              // station history list
   ['GET',   /^\/totes\/(?!export(?:$|\/))[^/]+\/?$/],     // view one tote (NOT export)
   ['PUT',   /^\/totes\/[^/]+\/?$/],                       // outbound: update weights
@@ -310,15 +311,37 @@ function broadcastToBrowsers(payload) {
 }
 
 // Helper: resolve active line_product for a line_id
-async function getActiveLineProduct(lineId) {
-  const [rows] = await db.query(
-    'SELECT lp.*, p.product, p.type, p.size, p.comments as product_comments FROM line_product lp INNER JOIN products p ON lp.product_id = p.id WHERE lp.line_id = ? AND lp.ended_at IS NULL ORDER BY lp.started_at DESC LIMIT 1',
+async function getActiveLineProduct(lineId, connection = db) {
+  const [rows] = await connection.query(
+    'SELECT lp.*, p.product, p.type, p.size, p.comments as product_comments FROM line_product lp INNER JOIN products p ON lp.product_id = p.id WHERE lp.line_id = ? AND lp.ended_at IS NULL ORDER BY lp.started_at DESC, lp.id DESC LIMIT 1' + (connection === db ? '' : ' FOR UPDATE'),
     [lineId]
   );
   return rows[0] || null;
 }
 
 // ========== TOTE ENDPOINTS ==========
+
+// Dashboard actions pin the displayed cycle and state. Station clients can
+// continue addressing the current cycle by its physical tote ID.
+function cycleChanged(req, res, record) {
+  const { record_id, expected_status } = req.body || {};
+  if ((record_id !== undefined && record_id !== record.id) ||
+      (expected_status !== undefined && expected_status !== record.status)) {
+    res.status(409).json({ error: 'This cycle changed. Close this dialog and refresh the list.' });
+    return true;
+  }
+  return false;
+}
+
+app.delete('/api/totes/:id/cycles/:recordId', requireManagement, lifecycleRoute(db, async (req, res, connection) => {
+  const { id, recordId } = req.params;
+  const [rows] = await connection.query('SELECT id, status FROM totes WHERE id = ? AND tote_id = ? FOR UPDATE', [recordId, id]);
+  if (!rows.length) return res.status(404).json({ error: 'This cycle no longer exists.' });
+  if (!req.body?.expected_status) return res.status(400).json({ error: 'The displayed cycle status is required.' });
+  if (cycleChanged(req, res, rows[0])) return;
+  await connection.query('DELETE FROM totes WHERE id = ? AND tote_id = ?', [rows[0].id, id]);
+  res.json({ message: 'Tote cycle deleted', record_id: rows[0].id });
+}));
 
 app.post('/api/totes', lifecycleRoute(db, async (req, res, db) => {
   try {
@@ -399,6 +422,7 @@ app.get('/api/totes', async (req, res) => {
     `);
     const totes = rows.map(tote => ({
       ...tote,
+      next_status: (ALLOWED_TRANSITIONS[tote.status] || [])[0] || null,
       linked_lines: tote.linked_lines
         ? tote.linked_lines.split(';;').map(s => { const [line_id, product, type, destination] = s.split('|'); return { line_id, product, type, destination: destination || null }; })
         : []
@@ -533,9 +557,10 @@ app.put('/api/totes/:id', lifecycleRoute(db, async (req, res, db) => {
     const { fish_kg, raw_kg, ice_out_kg, water_out_kg, temp_out, tote_kg, ice_kg, water_kg } = req.body;
 
     const [existing] = await db.query(
-      "SELECT * FROM totes WHERE tote_id = ? AND status != 'offloaded-to-clean' ORDER BY created_at DESC LIMIT 1", [id]
+      "SELECT * FROM totes WHERE tote_id = ? AND status != 'offloaded-to-clean' ORDER BY created_at DESC, id DESC LIMIT 1", [id]
     );
     if (existing.length === 0) return res.status(404).json({ error: 'Active tote not found' });
+    if (cycleChanged(req, res, existing[0])) return;
     const recordId = existing[0].id;
 
     const validateWeight = (value, name) => {
@@ -607,7 +632,7 @@ app.post('/api/totes/:id/complete', lifecycleRoute(db, async (req, res, db) => {
   try {
     const { id } = req.params;
     const [existing] = await db.query(
-      "SELECT * FROM totes WHERE tote_id = ? AND status != 'offloaded-to-clean' ORDER BY created_at DESC LIMIT 1", [id]
+      "SELECT * FROM totes WHERE tote_id = ? AND status != 'offloaded-to-clean' ORDER BY created_at DESC, id DESC LIMIT 1", [id]
     );
     if (existing.length === 0) return res.status(404).json({ error: 'Active tote not found' });
     if (existing[0].status !== 'received-for-packing' || !await hasDestination(db, existing[0].id))
@@ -630,9 +655,10 @@ app.patch('/api/totes/:id/status', lifecycleRoute(db, async (req, res, db) => {
     if (!VALID_TOTE_STATUSES.includes(status))
       return res.status(400).json({ error: `Invalid status. Must be one of: ${VALID_TOTE_STATUSES.join(', ')}` });
 
-    const [existing] = await db.query('SELECT * FROM totes WHERE tote_id = ? ORDER BY created_at DESC LIMIT 1', [id]);
+    const [existing] = await db.query('SELECT * FROM totes WHERE tote_id = ? ORDER BY created_at DESC, id DESC LIMIT 1', [id]);
     if (existing.length === 0) return res.status(404).json({ error: 'Tote not found' });
 
+    if (cycleChanged(req, res, existing[0])) return;
     const currentStatus = existing[0].status;
     const allowed = ALLOWED_TRANSITIONS[currentStatus] || [];
     if (!allowed.includes(status))
@@ -898,7 +924,7 @@ app.patch('/api/tote-line/destination', lifecycleRoute(db, async (req, res, db) 
       return res.status(400).json({ error: 'A non-empty destination is required.' });
 
     const [totes] = await db.query(
-      "SELECT id FROM totes WHERE tote_id = ? AND status != 'offloaded-to-clean' ORDER BY created_at DESC LIMIT 1",
+      "SELECT id FROM totes WHERE tote_id = ? AND status != 'offloaded-to-clean' ORDER BY created_at DESC, id DESC LIMIT 1",
       [tote_id]
     );
     if (!totes.length) return res.status(404).json({ error: 'Active tote not found' });
@@ -921,39 +947,56 @@ app.patch('/api/tote-line/destination', lifecycleRoute(db, async (req, res, db) 
 }));
 
 // Link tote to a line — resolves the active line_product automatically
-app.post('/api/tote-line/link', lifecycleRoute(db, async (req, res, db) => {
+const writeLineLink = lifecycleRoute(db, async (req, res, db) => {
   try {
     const { tote_id, line_id, destination } = req.body;
     if (!tote_id || !line_id) return res.status(400).json({ error: 'tote_id and line_id are required' });
 
     const [totes] = await db.query(
-      "SELECT id, status FROM totes WHERE tote_id = ? AND status != 'offloaded-to-clean' ORDER BY created_at DESC LIMIT 1",
+      "SELECT id, status FROM totes WHERE tote_id = ? AND status != 'offloaded-to-clean' ORDER BY created_at DESC, id DESC LIMIT 1",
       [tote_id]
     );
     if (totes.length === 0) return res.status(404).json({ error: 'Active tote not found' });
+    if (cycleChanged(req, res, totes[0])) return;
     const toteRecordId = totes[0].id;
     if (!['inbound-ready', 'product-linked'].includes(totes[0].status))
       return res.status(409).json({ error: 'Products can only be linked before outbound.' });
 
-    const activeAssignment = await getActiveLineProduct(line_id);
+    const activeAssignment = await getActiveLineProduct(line_id, db);
     if (!activeAssignment) {
       return res.status(409).json({ error: 'Line has no active product assignment. Assign a product first.' });
     }
+
+    if (req.body.line_product_id !== undefined && activeAssignment.id !== req.body.line_product_id)
+      return res.status(409).json({ error: 'The product assigned to this line changed. Reopen the dialog to select it again.' });
 
     const resolvedDestination = destination || activeAssignment.destination || null;
     if (typeof resolvedDestination !== 'string' || !resolvedDestination.trim())
       return res.status(409).json({ error: 'Assign a destination before linking the tote.' });
 
-    await db.query(
-      'INSERT INTO tote_line (tote_record_id, line_product_id, destination) VALUES (?, ?, ?)',
-      [toteRecordId, activeAssignment.id, resolvedDestination]
-    );
+    // The previous dashboard also sends both IDs on POST. Treat those
+    // requests as replacements while older dashboard tabs are still open.
+    const replace = req.method === 'PUT' ||
+      (req.body.record_id !== undefined && req.body.line_product_id !== undefined);
+    if (replace && (!Number.isInteger(req.body.record_id) || !Number.isInteger(req.body.line_product_id)))
+      return res.status(400).json({ error: 'Select the cycle and line assignment before replacing a link.' });
+
+    const insert = 'INSERT INTO tote_line (tote_record_id, line_product_id, destination) VALUES (?, ?, ?)';
+    if (replace) {
+      await db.query(insert + ' ON DUPLICATE KEY UPDATE destination = ?', [
+        toteRecordId, activeAssignment.id, resolvedDestination, resolvedDestination
+      ]);
+      await db.query('DELETE FROM tote_line WHERE tote_record_id = ? AND line_product_id <> ?',
+        [toteRecordId, activeAssignment.id]);
+    } else {
+      await db.query(insert, [toteRecordId, activeAssignment.id, resolvedDestination]);
+    }
 
     if (totes[0].status === 'inbound-ready') {
       await db.query("UPDATE totes SET status = 'product-linked' WHERE id = ?", [toteRecordId]);
     }
 
-    res.status(201).json({
+    res.status(req.method === 'PUT' ? 200 : 201).json({
       message: 'Tote linked to line successfully',
       link: {
         tote_id,
@@ -969,13 +1012,15 @@ app.post('/api/tote-line/link', lifecycleRoute(db, async (req, res, db) => {
     if (error.code === 'ER_DUP_ENTRY') return res.status(409).json({ error: 'This tote is already linked to this line assignment' });
     res.status(500).json({ error: 'Internal server error' });
   }
-}));
+});
+app.post('/api/tote-line/link', writeLineLink);
+app.put('/api/tote-line/link', writeLineLink);
 
 app.get('/api/totes/:id/lines', async (req, res) => {
   try {
     const { id } = req.params;
     const [totes] = await db.query(
-      "SELECT id FROM totes WHERE tote_id = ? AND status != 'offloaded-to-clean' ORDER BY created_at DESC LIMIT 1", [id]
+      "SELECT id FROM totes WHERE tote_id = ? AND status != 'offloaded-to-clean' ORDER BY created_at DESC, id DESC LIMIT 1", [id]
     );
     if (totes.length === 0) return res.status(404).json({ error: 'Active tote not found' });
 
@@ -1223,14 +1268,45 @@ app.get(/^\/app(\/.*)?$/, (req, res) => {
 const wss = new WebSocket.Server({ port: WS_PORT });
 let lastKnownData = { weight: 0, toteId: null, state: 'IDLE', timestamp: Date.now() };
 
+// ── Station link health (heartbeats + net events from the ESP32 stations) ──
+const stationHealth = {};   // station -> { last heartbeat, ip, at, events[] }
+const STATION_EVENTS_KEPT = 100;
+function recordStationHealth(station, data, ip) {
+  const entry = stationHealth[station] || (stationHealth[station] = { events: [] });
+  if (data.type === 'heartbeat') {
+    entry.heartbeat = data;
+    entry.ip = ip;
+    entry.at = Date.now();
+  } else {
+    entry.events.push({ at: Date.now() - (data.ago_s || 0) * 1000, ev: data.ev });
+    if (entry.events.length > STATION_EVENTS_KEPT) entry.events.splice(0, entry.events.length - STATION_EVENTS_KEPT);
+  }
+}
+
+app.get('/api/stations/health', (req, res) => {
+  const now = Date.now();
+  const stations = {};
+  for (const [name, entry] of Object.entries(stationHealth)) {
+    const connected = [...esp32Clients].some(ws => ws.station === name && ws.readyState === WebSocket.OPEN);
+    stations[name] = {
+      connected,
+      last_heartbeat_s_ago: entry.at ? Math.round((now - entry.at) / 1000) : null,
+      ip: entry.ip || null,
+      heartbeat: entry.heartbeat || null,
+      events: entry.events.map(e => ({ at: new Date(e.at).toISOString(), ev: e.ev })),
+    };
+  }
+  res.json({ now: new Date(now).toISOString(), stations });
+});
+
 wss.on('connection', (ws, req) => {
   const clientType = req.url.includes('esp32') ? 'esp32' : 'browser';
   console.log(`[WebSocket] ${clientType} connected from ${req.socket.remoteAddress}`);
 
   if (clientType === 'esp32') {
     esp32Clients.add(ws);
-    ws.isAlive = true; ws.station = null;
-    ws.on('pong', () => { ws.isAlive = true; });
+    ws.isAlive = true; ws.missedPongs = 0; ws.station = null;
+    ws.on('pong', () => { ws.isAlive = true; ws.missedPongs = 0; });
   } else {
     browserClients.add(ws);
     ws.send(JSON.stringify({ type: 'initial_state', data: lastKnownData, esp32Connected: esp32Clients.size > 0 }));
@@ -1240,7 +1316,14 @@ wss.on('connection', (ws, req) => {
     try {
       const data = JSON.parse(message);
       if (clientType === 'esp32') { console.log(`[WebSocket] ESP32 message:`, JSON.stringify(data)); if (data.station) ws.station = data.station; }
-      lastKnownData = { ...lastKnownData, ...data, timestamp: Date.now() };
+
+      // Link diagnostics from the stations: kept apart from the process data.
+      if (clientType === 'esp32' && (data.type === 'heartbeat' || data.type === 'net_event')) {
+        recordStationHealth(data.station || ws.station || 'unknown', data, req.socket.remoteAddress);
+        if (data.type === 'net_event') return;
+      } else {
+        lastKnownData = { ...lastKnownData, ...data, timestamp: Date.now() };
+      }
 
       if (clientType === 'esp32') {
         const station = data.station || ws.station || 'unknown';
@@ -1281,9 +1364,19 @@ wss.on('connection', (ws, req) => {
   ws.on('error', (error) => { console.error(`[WebSocket] ${clientType} error:`, error); });
 });
 
+// Ping every 10 s. One lost pong on a noisy WiFi is normal: cut the station
+// only after 3 in a row (~30 s). Cutting on the first miss made a station on a
+// weak link reconnect every ~35 s and never stay connected.
+const MAX_MISSED_PONGS = 3;
 const heartbeatInterval = setInterval(() => {
   esp32Clients.forEach(ws => {
-    if (!ws.isAlive) { console.log('[WebSocket] ESP32 heartbeat failed, terminating...'); return ws.terminate(); }
+    if (!ws.isAlive) {
+      ws.missedPongs = (ws.missedPongs || 0) + 1;
+      if (ws.missedPongs >= MAX_MISSED_PONGS) {
+        console.log(`[WebSocket] ESP32 ${ws.station || ''} missed ${ws.missedPongs} pongs, terminating...`);
+        return ws.terminate();
+      }
+    }
     ws.isAlive = false; ws.ping();
   });
 }, 10000);

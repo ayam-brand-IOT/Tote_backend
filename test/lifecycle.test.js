@@ -24,15 +24,15 @@ function harness(status, links = [{ destination: 'F1' }]) {
     },
   };
   const pool = { getConnection: async () => connection };
-  const app = Object.fromEntries(['get', 'post', 'put', 'patch'].map(method => [method, (path, fn) => routes.set(`${method} ${path}`, fn)]));
+  const app = Object.fromEntries(['get', 'post', 'put', 'patch', 'delete'].map(method => [method, (path, ...handlers) => routes.set(`${method} ${path}`, handlers.at(-1))]));
   const source = fs.readFileSync(require.resolve('../index'), 'utf8');
-  vm.runInNewContext(source.slice(source.indexOf("app.post('/api/totes',"), source.indexOf('// ========== PRODUCT ENDPOINTS ==========')), {
-    app, db: pool, ALLOWED_TRANSITIONS: transitions, hasDestination, lifecycleRoute,
+  vm.runInNewContext(source.slice(source.indexOf("function cycleChanged("), source.indexOf('// ========== PRODUCT ENDPOINTS ==========')), {
+    app, db: pool, requireManagement: () => {}, ALLOWED_TRANSITIONS: transitions, hasDestination, lifecycleRoute,
     broadcastToBrowsers: () => {}, console,
   });
   return { writes, events, async call(route, body) {
     const res = { statusCode: 200, status(code) { this.statusCode = code; return this; }, json(body) { this.body = body; events.push('response'); return this; } };
-    await routes.get(route)({ params: { id: 'T001' }, body }, res);
+    await routes.get(route)({ params: { id: 'T001', recordId: '1' }, body }, res);
     return res;
   } };
 }
@@ -82,4 +82,17 @@ test('complete accepts received tote', async () => {
   const h = harness('received-for-packing');
   assert.equal((await h.call('post /api/totes/:id/complete', {})).statusCode, 200);
   assert.equal(h.writes.length, 1);
+});
+
+test('stale cycle selection does not update a reused tote', async () => {
+  const h = harness('product-linked');
+  const res = await h.call('patch /api/totes/:id/status', { status: 'outbound-ready', record_id: 99 });
+  assert.equal(res.statusCode, 409);
+  assert.equal(h.writes.length, 0);
+});
+test('delete rejects a cycle that advanced during confirmation', async () => {
+  const h = harness('in-transit');
+  const res = await h.call('delete /api/totes/:id/cycles/:recordId', { expected_status: 'outbound-ready' });
+  assert.equal(res.statusCode, 409);
+  assert.equal(h.writes.length, 0);
 });
