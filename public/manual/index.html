@@ -1,283 +1,1411 @@
-<!doctype html>
-<html lang="en" data-theme="light">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="English operator and supervisor instructions for the complete Tote system lifecycle.">
-  <meta name="theme-color" content="#14263a">
-  <title>Tote Operations Manual</title>
-  <link rel="icon" href="../app/favicon.ico">
-  <link rel="stylesheet" href="./daisyui.css">
-  <link rel="stylesheet" href="./manual.css">
-</head>
-<body>
-  <a class="skip-link" href="#main-content">Skip to instructions</a>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Tote System Manual</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Same family as the Thawing Room and FFA Station manuals: fixed dark index on the left,
+   one reading column, numbered sections, Don't / Tip / Why callouts. Collapses to a top bar + drawer on phones. */
+:root {
+  --bg: #f4f6f7; --paper: #ffffff; --ink: #12232e; --muted: #566672; --line: #d9e0e4;
+  --accent: #1d5fa8; --accent-ink: #ffffff; --signal: #d9531e; --ok: #2c8a4b; --stop: #c0392b;
+  --key: #e9edf0; --key-edge: #b9c3ca;
+  --side: #0f2433; --side-fg: #c9d6de; --side-hi: #ffffff; --side-mute: #7f96a5; --side-line: #2f4757;
+  --tip-bg: #e8f1fb; --warn-bg: #fdeee6; --ok-bg: #e6f3ea;
+  --s-in: #2b62c0; --s-link: #2c8a4b; --s-out: #a85f00; --s-transit: #6a3dc0; --s-recv: #0a7272; --s-clean: #b02d52; --on-pill: #ffffff;
+  --ice: #dcedf9; --water: #8ec3e8; --water-deep: #4f95c9; --fish: #a9b4bd; --steel: #b9c3ca;
+  --lamp-off: #2e4a37; --lamp-on: #6cff95;
+  --display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --side-w: 288px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d1820; --paper: #13222c; --ink: #e3eaef; --muted: #9aabb6; --line: #263a47;
+  --accent: #6aa8ea; --accent-ink: #08131b; --signal: #f08a5d; --ok: #63c486; --stop: #ef6b5c;
+  --key: #1e313d; --key-edge: #3a5262; --side: #08131b; --side-fg: #9fb3c0;
+  --tip-bg: #15304a; --warn-bg: #3a2218; --ok-bg: #15301f;
+  --s-in: #7aa6f2; --s-link: #63c486; --s-out: #e6ac3c; --s-transit: #ae8df2; --s-recv: #4fc9c9; --s-clean: #f2809e; --on-pill: #08131b;
+  --ice: #29455a; --water: #2f6e9c; --water-deep: #5b9fd3; --fish: #6e7c86; --steel: #3a5262;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0d1820; --paper: #13222c; --ink: #e3eaef; --muted: #9aabb6; --line: #263a47;
+  --accent: #6aa8ea; --accent-ink: #08131b; --signal: #f08a5d; --ok: #63c486; --stop: #ef6b5c;
+  --key: #1e313d; --key-edge: #3a5262; --side: #08131b; --side-fg: #9fb3c0;
+  --tip-bg: #15304a; --warn-bg: #3a2218; --ok-bg: #15301f;
+  --s-in: #7aa6f2; --s-link: #63c486; --s-out: #e6ac3c; --s-transit: #ae8df2; --s-recv: #4fc9c9; --s-clean: #f2809e; --on-pill: #08131b;
+  --ice: #29455a; --water: #2f6e9c; --water-deep: #5b9fd3; --fish: #6e7c86; --steel: #3a5262;
+  color-scheme: dark; }
 
-  <header class="mobile-header">
-    <button class="btn btn-ghost btn-square icon-button" id="menuButton" type="button" aria-label="Open manual navigation" aria-expanded="false">
-      <svg class="icon"><use href="./assets/icons.svg#menu"></use></svg>
-    </button>
-    <div class="mobile-title"><strong>Tote Manual</strong><span>Operator guide</span></div>
-    <button class="btn btn-ghost btn-square icon-button theme-button" id="mobileThemeButton" type="button" aria-label="Switch to dark theme">
-      <svg class="icon icon-moon"><use href="./assets/icons.svg#moon"></use></svg>
-      <svg class="icon icon-sun"><use href="./assets/icons.svg#sun"></use></svg>
-    </button>
-  </header>
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--body); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+::selection { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+img { max-width: 100%; height: auto; display: block; }
+button { font: inherit; color: inherit; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: 12px; top: -64px; z-index: 50; background: var(--accent); color: var(--accent-ink); padding: 10px 14px; border-radius: 8px; font-weight: 600; text-decoration: none; transition: top .2s var(--ease-out); }
+.skip:focus { top: 12px; }
 
-  <div class="page-shell">
-    <aside class="sidebar" id="sidebar" aria-label="Manual navigation">
-      <div class="sidebar-head">
-        <a class="manual-brand" href="#overview" aria-label="Tote Operations Manual home">
-          <span class="brand-code">TOTE</span><span class="brand-name">Operations Manual</span><span class="brand-edition">Floor guide · English</span>
-        </a>
-        <button class="btn btn-ghost btn-square icon-button sidebar-close" id="closeMenuButton" type="button" aria-label="Close manual navigation">
-          <svg class="icon"><use href="./assets/icons.svg#x"></use></svg>
-        </button>
-      </div>
+/* ---------- side index ---------- */
+.side {
+  position: fixed; inset: 0 auto 0 0; width: var(--side-w); background: var(--side); color: var(--side-fg);
+  padding: calc(24px + env(safe-area-inset-top, 0px)) 0 calc(20px + env(safe-area-inset-bottom, 0px)) env(safe-area-inset-left, 0px);
+  overflow-y: auto; overscroll-behavior: contain; z-index: 20; display: flex; flex-direction: column; gap: 20px;
+  scrollbar-width: thin; scrollbar-color: var(--side-line) transparent;
+}
+.back { display: flex; align-items: center; gap: 8px; margin: 0 16px; padding: 10px 14px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); text-decoration: none; font: 600 15px var(--body); }
+.back[hidden] { display: none; }
+.brand { padding: 0 24px; display: grid; gap: 2px; text-decoration: none; color: inherit; }
+.brand b { font: 700 28px/1 var(--display); letter-spacing: .02em; color: var(--side-hi); text-transform: uppercase; }
+.brand span { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+.search { position: relative; margin: 0 16px; }
+.search input { width: 100%; font: 500 15px var(--body); color: var(--side-hi); background: rgba(255,255,255,.07); border: 1px solid var(--side-line); border-radius: 8px; padding: 10px 36px 10px 12px; outline: none; transition: border-color .15s ease, background-color .15s ease; }
+.search input::placeholder { color: var(--side-mute); }
+.search input:focus { border-color: #6aa8ea; background: rgba(255,255,255,.1); }
+.search input::-webkit-search-cancel-button { filter: invert(.7); }
+.search .slash { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); font: 600 11px var(--mono); color: var(--side-mute); border: 1px solid #3a5262; border-radius: 5px; padding: 0 6px; line-height: 1.6; }
+.search input:not(:placeholder-shown) + .slash { display: none; }
+.results { display: grid; gap: 2px; padding: 0 8px; }
+.results[hidden] { display: none; }
+.results .count { padding: 0 16px 6px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--side-mute); }
+.results a { display: grid; gap: 2px; padding: 8px 12px; border-radius: 6px; color: var(--side-fg); text-decoration: none; border-left: 3px solid transparent; }
+.results a:hover, .results a.sel { background: rgba(106,168,234,.14); color: var(--side-hi); border-left-color: #6aa8ea; }
+.results .where { font: 600 11.5px var(--mono); color: #6f8797; letter-spacing: .02em; }
+.results .what { font-weight: 600; font-size: 14.5px; line-height: 1.3; color: var(--side-hi); }
+.results .snip { font-size: 13px; line-height: 1.4; color: #93a9b7; }
+.results mark { background: rgba(240,180,60,.3); color: inherit; border-radius: 2px; padding: 0 1px; }
+.results .none { padding: 8px 16px; font-size: 14px; display: grid; gap: 8px; }
+.results .none button { justify-self: start; background: none; border: 1px solid #3a5262; color: var(--side-fg); border-radius: 6px; padding: 4px 10px; font: 500 13px var(--body); cursor: pointer; }
+.side.searching nav { display: none; }
+.side nav { display: grid; gap: 14px; }
+.side h4 { margin: 0; padding: 0 24px; font: 600 12px/1.2 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--side-mute); }
+.side ol { list-style: none; margin: 4px 0 0; padding: 0; }
+.side li > a { display: grid; grid-template-columns: 26px 1fr; align-items: baseline; gap: 6px; padding: 6px 24px; color: inherit; text-decoration: none; font-size: 14.5px; line-height: 1.35; border-left: 3px solid transparent; transition: background-color .15s ease, color .15s ease; }
+.side li > a .n { font: 600 13px var(--mono); color: #6f8797; }
+.side li > a.on { color: var(--side-hi); border-left-color: #6aa8ea; background: rgba(106,168,234,.12); }
+.side li > a.on .n { color: #6aa8ea; }
+.side li > a:focus-visible, .side .topics a:focus-visible { outline: 2px solid #6aa8ea; outline-offset: -2px; border-radius: 0; }
+.side .sup > li > a .n { color: #d98b62; }
+.side .topics { list-style: none; margin: 0 0 6px; padding: 0; display: none; }
+.side li.open > .topics { display: grid; }
+.side .topics a { display: block; padding: 4px 24px 4px 59px; font-size: 13.5px; line-height: 1.3; color: #93a9b7; text-decoration: none; border-left: 3px solid transparent; }
+.side .topics a.on { color: var(--side-hi); border-left-color: rgba(106,168,234,.5); }
+@media (hover: hover) and (pointer: fine) {
+  .side li > a:hover, .side .topics a:hover { color: var(--side-hi); background: rgba(255,255,255,.04); }
+  .back:hover { filter: brightness(1.1); }
+}
+.side .foot { margin-top: auto; padding: 0 24px; font-size: 12px; color: #6f8797; display: grid; gap: 10px; }
+.side .foot button { justify-self: start; background: none; border: 1px solid #3a5262; color: var(--side-fg); border-radius: 6px; padding: 5px 10px; font: 500 13px var(--body); cursor: pointer; transition: transform .16s var(--ease-out); }
+.side .foot button:active { transform: scale(.97); }
 
-      <label class="search-box input" for="manualSearch">
-        <svg class="icon search-icon" aria-hidden="true"><use href="./assets/icons.svg#search"></use></svg>
-        <input id="manualSearch" type="search" placeholder="Search the manual" autocomplete="off">
-        <kbd class="kbd kbd-sm">/</kbd>
-      </label>
-      <p class="search-result" id="searchResult" aria-live="polite"></p>
+/* where a search result or topic landed */
+.hit { animation: hit 2.2s ease-out; border-radius: 8px; }
+@keyframes hit { 0%, 35% { box-shadow: 0 0 0 4px var(--signal); background-color: color-mix(in srgb, var(--signal) 10%, transparent); } 100% { box-shadow: 0 0 0 4px transparent; } }
 
-      <nav class="manual-nav menu" id="manualNav" aria-label="Manual index">
-        <span class="nav-label">Start here</span>
-        <a href="#overview">Before every cycle</a>
-        <a href="#journey">The complete tote journey</a>
-        <a href="#equipment">Know the equipment</a>
-        <span class="nav-label">Every tote</span>
-        <a href="#inbound">Inbound station</a>
-        <a href="#linking">Product and destination</a>
-        <a href="#outbound">Outbound station</a>
-        <a href="#receiving">Receiving and offload</a>
-        <span class="nav-label">When something is off</span>
-        <a href="#controls">Pause, resume, and stop</a>
-        <a href="#states">Machine states and lights</a>
-        <a href="#troubleshooting">Troubleshooting</a>
-        <a href="#rules">Do and do not</a>
-        <span class="nav-label">Supervisor only</span>
-        <a href="#supervisor">Settings and manual mode</a>
-        <span class="nav-label">Reference</span>
-        <a href="#quick-reference">Printable quick card</a>
-      </nav>
+.topbar { display: none; }
+main { margin-left: var(--side-w); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 96px; }
+.col { max-width: 920px; margin: 0 auto; display: grid; gap: 72px; }
+section { display: grid; gap: 20px; min-width: 0; }
+section > * { min-width: 0; }
 
-      <div class="sidebar-actions">
-        <button class="btn btn-ghost utility-button theme-button" type="button">
-          <svg class="icon icon-moon"><use href="./assets/icons.svg#moon"></use></svg><svg class="icon icon-sun"><use href="./assets/icons.svg#sun"></use></svg><span class="theme-label">Dark theme</span>
-        </button>
-        <button class="btn btn-ghost utility-button" id="printButton" type="button"><svg class="icon"><use href="./assets/icons.svg#printer"></use></svg><span>Print manual</span></button>
-        <a class="btn btn-ghost utility-button" id="backLink" href="/app/"><svg class="icon"><use href="./assets/icons.svg#arrow-left"></use></svg><span>Back to system</span></a>
-      </div>
-    </aside>
+@media (max-width: 960px) {
+  .side { transform: translateX(-100%); transition: transform .3s var(--ease-drawer); width: min(86vw, 320px); visibility: hidden; }
+  body.menu .side { transform: none; visibility: visible; box-shadow: 0 0 0 100vmax rgba(0,0,0,.45); }
+  .topbar { display: flex; align-items: center; gap: 12px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; background: var(--side); color: var(--side-hi); padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .topbar b { font: 700 20px var(--display); text-transform: uppercase; letter-spacing: .03em; }
+  .topbar .sbtn { margin-left: auto; }
+  .topbar button { background: none; border: 1px solid #3a5262; color: inherit; border-radius: 6px; min-height: 40px; padding: 6px 12px; font: 600 14px var(--body); cursor: pointer; transition: transform .16s var(--ease-out); }
+  .topbar button:active { transform: scale(.97); }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 11; background: var(--side); }
+  main { margin-left: 0; padding-block: 24px 72px; }
+}
 
-    <button class="sidebar-scrim" id="sidebarScrim" type="button" aria-label="Close navigation"></button>
+/* ---------- type ---------- */
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: .01em; }
+h1 { font-size: clamp(40px, 6vw, 64px); line-height: .95; font-weight: 700; text-transform: uppercase; }
+h2 { font-size: clamp(30px, 4vw, 40px); line-height: 1.05; font-weight: 700; text-transform: uppercase; display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
+h2 .n { font: 600 18px var(--mono); color: var(--accent); }
+.sup-sec h2 .n { color: var(--signal); }
+h3 { font-size: 23px; font-weight: 600; line-height: 1.2; margin-top: 8px; }
+p, ul, ol { margin: 0; max-width: 68ch; }
+ul, ol { padding-left: 22px; display: grid; gap: 6px; }
+.lede { font-size: 18px; color: var(--muted); text-wrap: pretty; }
+.eyebrow { font: 600 12px var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.who { display: inline-block; font: 600 11px var(--body); letter-spacing: .1em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; background: var(--key); color: var(--muted); vertical-align: middle; }
+.who.sup { background: var(--warn-bg); color: var(--signal); }
+code { font: 500 .88em var(--mono); }
+kbd { font: 600 .82em var(--mono); display: inline-block; min-width: 1.9em; text-align: center; padding: .08em .45em; border-radius: 5px; background: var(--key); border: 1px solid var(--key-edge); border-bottom-width: 3px; color: var(--ink); white-space: nowrap; line-height: 1.5; }
+/* what the station screen says, word for word */
+.scr { font: 600 .8em/1.5 var(--mono); padding: .1em .5em; border-radius: 4px; background: var(--key); border: 1px solid var(--key-edge); color: var(--ink); white-space: nowrap; }
+/* a status in the database */
+.pill { font: 600 .76em/1 var(--mono); padding: .32em .65em; border-radius: 999px; background: var(--c); color: var(--on-pill); white-space: nowrap; display: inline-block; vertical-align: .08em; }
+/* a button on the cabinet */
+.btn { font: 700 .82em/1 var(--display); letter-spacing: .08em; text-transform: uppercase; padding: .22em .7em; border-radius: 999px; border: 2px solid var(--c); color: var(--c); white-space: nowrap; display: inline-block; vertical-align: .08em; }
+.b-start { --c: var(--ok); } .b-stop { --c: var(--stop); } .b-man { --c: var(--signal); }
+.status { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.status::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+.s-red { color: var(--stop); } .s-green { color: var(--ok); }
 
-    <main id="main-content">
-      <section class="manual-section manual-intro" id="overview" data-search-title="Before every cycle system overview">
-        <div class="intro-grid">
-          <div class="intro-copy">
-            <h1>Tote Operations Manual</h1>
-            <p class="intro-lede">Run one physical tote from empty container through Inbound, product assignment, Outbound, receiving, offload, and release to cleaning.</p>
-            <div class="intro-actions"><a class="btn primary-action" href="#inbound">Start with Inbound</a><a class="btn btn-ghost text-action" href="#troubleshooting">Find a problem</a></div>
-          </div>
-          <div class="shift-check" aria-label="Before every cycle checklist">
-            <h2>Before every cycle</h2>
-            <ul class="check-list">
-              <li><svg class="icon"><use href="./assets/icons.svg#check"></use></svg><span><strong>Both connections are green.</strong> Server and Machine must show Connected.</span></li>
-              <li><svg class="icon"><use href="./assets/icons.svg#check"></use></svg><span><strong>The tote is centered.</strong> Nothing may touch the tote, scale, rails, hose, or frame.</span></li>
-              <li><svg class="icon"><use href="./assets/icons.svg#check"></use></svg><span><strong>The weight is stable.</strong> Do not begin with a blank, jumping, or impossible reading.</span></li>
-              <li><svg class="icon"><use href="./assets/icons.svg#check"></use></svg><span><strong>The machine is IDLE.</strong> Never start a second cycle over an unfinished one.</span></li>
-            </ul>
-          </div>
-        </div>
-        <div class="alert critical-rule" role="note"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#triangle-alert"></use></svg><div><strong>One physical tote, one active cycle.</strong><span>The QR cannot begin another Inbound cycle until the previous record reaches <code>offloaded-to-clean</code>.</span></div></div>
-      </section>
+/* ---------- hero ---------- */
+.hero { display: grid; gap: 18px; }
+.hero .meta { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--muted); }
+.hero .meta b { color: var(--ink); font-weight: 600; }
+.flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+.flow a { display: grid; gap: 4px; align-content: start; padding: 14px; text-decoration: none; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; transition: border-color .15s ease, transform .16s var(--ease-out); }
+.flow a:active { transform: scale(.98); }
+.flow a i { font: 600 13px var(--mono); color: var(--c, var(--accent)); font-style: normal; }
+.flow a b { font: 600 19px/1.1 var(--display); text-transform: uppercase; }
+.flow a span:not(.pill) { font-size: 13px; color: var(--muted); line-height: 1.35; }
+.flow a .pill { justify-self: start; margin-top: 4px; font-size: 11px; }
+@media (hover: hover) and (pointer: fine) { .flow a:hover { border-color: var(--c, var(--accent)); } }
 
-      <section class="manual-section" id="journey" data-search-title="Complete tote journey lifecycle stages statuses">
-        <div class="section-heading"><div><h2>The complete tote journey</h2><p>The system uses status changes to prove that each physical step happened in the correct order.</p></div></div>
-        <ol class="journey-track">
-          <li><span class="journey-number">1</span><div><strong>Inbound</strong><small>Ice + water</small><code>inbound-ready</code></div></li>
-          <li><span class="journey-number">2</span><div><strong>Product link</strong><small>Product + destination</small><code>product-linked</code></div></li>
-          <li><span class="journey-number">3</span><div><strong>Outbound</strong><small>Water + ice</small><code>outbound-ready</code></div></li>
-          <li><span class="journey-number">4</span><div><strong>Dispatch</strong><small>Leaves station</small><code>in-transit</code></div></li>
-          <li><span class="journey-number">5</span><div><strong>Receive</strong><small>Packing intake</small><code>received-for-packing</code></div></li>
-          <li><span class="journey-number">6</span><div><strong>Offload</strong><small>Contents removed</small><code>offloaded-to-clean</code></div></li>
-        </ol>
-        <div class="explanation-grid">
-          <article class="plain-panel"><h3>Why a known QR can still be rejected</h3><p>The label only identifies the tote. The current record must also be in the correct stage. Outbound additionally requires at least one product link and a nonblank destination on every link.</p></article>
-          <article class="plain-panel"><h3>Why reuse stays blocked</h3><p>A tote is not finished when Outbound ends. Receiving and offload must be confirmed before cleaning. Only <code>offloaded-to-clean</code> releases the QR for another cycle.</p></article>
-        </div>
-      </section>
+/* ---------- figures ---------- */
+figure { margin: 0; display: grid; gap: 8px; min-width: 0; align-content: start; }
+.shot { position: relative; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: #fff; }
+.shot img { width: 100%; }
+figcaption { font-size: 14px; color: var(--muted); }
+.pin { position: absolute; transform: translate(-50%, -50%); width: 28px; height: 28px; border-radius: 50%; background: var(--signal); color: #fff; font: 700 14px/28px var(--mono); text-align: center; box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 2px 6px rgba(0,0,0,.35); border: 0; padding: 0; }
+button.pin { cursor: pointer; transition: transform .16s var(--ease-out), background-color .15s ease; }
+button.pin.on { background: var(--accent); transform: translate(-50%, -50%) scale(1.15); }
+.legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px 24px; list-style: none; padding: 0; max-width: none; }
+.legend li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; font-size: 15px; padding: 4px 6px; margin: -4px -6px; border-radius: 6px; transition: background-color .2s ease; }
+.legend li.on { background: var(--tip-bg); }
+.legend li > b:first-child { width: 26px; height: 26px; border-radius: 50%; background: var(--signal); color: #fff; font: 700 13px/26px var(--mono); text-align: center; }
+.legend li.on > b:first-child { background: var(--accent); }
+.legend span { display: block; color: var(--muted); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 28px; align-items: start; }
+.split > figure { position: sticky; top: 24px; }
+.wide-img { border-radius: 8px; border: 1px solid var(--line); width: 100%; aspect-ratio: 16 / 8; object-fit: cover; }
+.embed { border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: var(--paper); }
+.embed iframe { display: block; width: 100%; height: 640px; border: 0; }
+@media (max-width: 720px) { .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } .two, .three, .split { grid-template-columns: 1fr; } .split > figure { position: static; max-width: 360px; } }
 
-      <section class="manual-section" id="equipment" data-search-title="Equipment scale cabinet auger water QR reader">
-        <div class="section-heading"><div><h2>Know the equipment</h2><p>Inbound and Outbound are mirrored around one larger ice machine. Choose a path below to see how the tote, auger, ice, and water move together.</p></div></div>
-        <div class="equipment-anatomy-shell">
-          <iframe class="equipment-anatomy" src="./anatomy/index.html" title="Interactive anatomy of the Inbound and Outbound Tote dispensing stations" loading="lazy" data-anatomy-frame></iframe>
-          <figure class="equipment-print-figure"><img src="./assets/dispensing-flow-annotated.png" alt="Annotated ice and water dispensing assembly showing both material paths into the tote"><figcaption>Ice and water paths into the tote</figcaption></figure>
-        </div>
-        <div class="equipment-list equipment-list-grid">
-          <article><span class="item-index">A</span><div><h3>Roller lanes and doors</h3><p>Totes travel below each dispenser. Empty totes enter through the Inbound door; completed loaded totes leave through the Outbound door.</p></div></article>
-          <article><span class="item-index">B</span><div><h3>Scale and indicator</h3><p>Each mirrored station stops its tote on a scale. Live weight starts, stops, settles, and saves each material stage.</p></div></article>
-          <article><span class="item-index">C</span><div><h3>Reversible ice auger</h3><p>One central screw conveyor feeds both stations. It runs right for Inbound and left for Outbound, then stops early to allow residual ice to fall.</p></div></article>
-          <article><span class="item-index">D</span><div><h3>Local water delivery</h3><p>Each station has its own regulated valve and nozzle. Water is controlled by measured weight, independently from auger direction.</p></div></article>
-          <article><span class="item-index">E</span><div><h3>Automatic cabinet</h3><p>The mirrored cabinets contain power, state indicators, START, and STOP. The cabinet state must match what is physically happening at the tote.</p></div></article>
-          <article><span class="item-index">F</span><div><h3>QR reader and station screen</h3><p>BLE is preferred. Browser camera and manual Tote ID entry are fallback methods only when the machine requests the ID.</p></div></article>
-        </div>
-        <div class="cabinet-pair">
-          <figure><img src="./assets/inbound-control-cabinet.png" alt="Inbound automatic control cabinet"><figcaption>Inbound cabinet</figcaption></figure>
-          <figure><img src="./assets/outbound-control-cabinet.png" alt="Outbound automatic control cabinet"><figcaption>Outbound cabinet</figcaption></figure>
-        </div>
-      </section>
+/* ---------- steps ---------- */
+.steps { list-style: none; padding: 0; counter-reset: st; display: grid; gap: 14px; max-width: none; }
+.steps > li { counter-increment: st; display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: start; }
+.steps > li::before { content: counter(st); width: 36px; height: 36px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font: 700 18px/36px var(--display); text-align: center; }
+.steps > li > div { display: grid; gap: 4px; min-width: 0; }
+.steps b.t { font-weight: 600; }
+.steps .d { color: var(--muted); }
+.steps .see { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 14.5px; }
+.steps .see::before { content: "Screen"; font: 600 11px var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-right: 2px; }
+.steps .see .arr { color: var(--muted); }
 
-      <section class="manual-section station-section" id="inbound" data-search-title="Inbound station empty tote ice water QR instructions">
-        <div class="section-heading station-heading">
-          <div><span class="badge station-badge">Empty tote</span><h2>Inbound station</h2><p>Inbound records the empty tote, dispenses ice first, then water, and creates the active database cycle.</p></div>
-          <div class="material-sequence" aria-label="Inbound automatic sequence"><span>Ice</span><i></i><span>Settle</span><i></i><span>Water</span><i></i><span>Settle</span><i></i><span>QR</span></div>
-        </div>
-        <div class="preflight-block"><h3>Before pressing START</h3><div class="preflight-grid"><div><strong>Empty tote</strong><span>No fish or product inside.</span></div><div><strong>Minimum weight</strong><span>The tote must read more than 5 kg.</span></div><div><strong>Clear scale</strong><span>No contact with frame or hose.</span></div><div><strong>IDLE state</strong><span>Indicator 1 off; screen says ready.</span></div></div></div>
-        <div class="interface-layout">
-          <figure class="screen-figure"><div class="screen-shot"><img src="./assets/inbound-web-interface.png" alt="Current Inbound station screen with connection status, QR controls, current status, history, and settings"><span class="screen-marker marker-connections">1</span><span class="screen-marker marker-scan">2</span><span class="screen-marker marker-manual">3</span><span class="screen-marker marker-status">4</span><span class="screen-marker marker-history">5</span><span class="screen-marker marker-settings">6</span></div><figcaption>Current Inbound screen</figcaption></figure>
-          <ol class="screen-key">
-            <li><span>1</span><div><strong>Connections</strong><p>Both chips must be green before a cycle.</p></div></li><li><span>2</span><div><strong>Scan QR Code</strong><p>Browser-camera fallback. Use only at <code>WAITING_TOTE_ID</code>.</p></div></li><li><span>3</span><div><strong>Manual Tote ID</strong><p>Fallback when the printed ID is readable but scanning fails.</p></div></li><li><span>4</span><div><strong>Current Status</strong><p>Watch live weight, state, Tote ID, and saved material weights.</p></div></li><li><span>5</span><div><strong>History &amp; Log</strong><p>Confirm the completed record reached the backend.</p></div></li><li><span>6</span><div><strong>Settings</strong><p>Supervisor-only dispensing values.</p></div></li>
-          </ol>
-        </div>
-        <ol class="procedure-steps">
-          <li><span class="step-number">1</span><div><h3>Place and center the empty tote</h3><p>Wait until the physical scale and station screen are stable.</p><small>You should see: <code>IDLE — READY</code>.</small></div></li>
-          <li><span class="step-number">2</span><div><h3>Press START once</h3><p>The machine saves the empty tote weight, tares the stage, and starts the ice auger.</p><small>You should see: <code>DISPENSING_ICE</code> and Indicator 1 fast blinking.</small></div></li>
-          <li><span class="step-number">3</span><div><h3>Leave the tote still during ice settling</h3><p>The auger stops early on purpose. Residual ice keeps falling while the scale settles and the final ice weight is saved.</p><small>You should see: <code>SETTLING_ICE</code>. START does nothing here.</small></div></li>
-          <li><span class="step-number">4</span><div><h3>Wait through water and water settling</h3><p>The valve opens to the water target, closes, then the controller waits for the water and scale movement to settle.</p><small>You should see: <code>DISPENSING_WATER</code>, then <code>SETTLING_WATER</code>.</small></div></li>
-          <li><span class="step-number">5</span><div><h3>Scan the tote only when asked</h3><p>At <code>WAITING_TOTE_ID</code>, scan with the BLE reader. Use the camera button or manual entry only as fallback.</p><small>You should see: the Tote ID appear in Current Status.</small></div></li>
-          <li><span class="step-number">6</span><div><h3>Confirm completion before removing the tote</h3><p>Open History &amp; Log and verify the tote appears in recent Inbound records.</p><small>You should see: <code>COMPLETED</code>, then the machine returns to IDLE.</small></div></li>
-        </ol>
-        <div class="station-rules"><div class="do-panel"><h3>Do</h3><ul><li>Keep the tote still through both settling stages.</li><li>Confirm the saved record before removing the tote.</li><li>Use pause only while material is actively flowing.</li></ul></div><div class="dont-panel"><h3>Do not</h3><ul><li>Do not scan before <code>WAITING_TOTE_ID</code>.</li><li>Do not press START repeatedly during settling.</li><li>Do not reuse a tote whose previous cycle is unfinished.</li></ul></div></div>
-      </section>
+/* ---------- callouts ---------- */
+.note { border-radius: 8px; padding: 14px 16px; display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; font-size: 15px; max-width: 76ch; }
+.note::before { font: 700 13px var(--body); letter-spacing: .08em; text-transform: uppercase; padding-top: 1px; }
+.note.tip { background: var(--tip-bg); } .note.tip::before { content: "Tip"; color: var(--accent); }
+.note.warn { background: var(--warn-bg); } .note.warn::before { content: "Don't"; color: var(--signal); }
+.note.info { background: var(--paper); border: 1px solid var(--line); } .note.info::before { content: "Why"; color: var(--muted); }
+.note.rule { background: var(--paper); border: 1px solid var(--line); } .note.rule::before { content: "Rule"; color: var(--accent); }
+.dd { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dd > div { border-radius: 8px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.dd .y { background: var(--ok-bg); } .dd .x { background: var(--warn-bg); }
+.dd h4 { margin: 0; font: 700 13px var(--body); letter-spacing: .08em; text-transform: uppercase; }
+.dd .y h4 { color: var(--ok); } .dd .x h4 { color: var(--signal); }
+.dd ul { font-size: 15px; }
+@media (max-width: 720px) { .dd { grid-template-columns: 1fr; } }
 
-      <section class="manual-section" id="linking" data-search-title="Product line destination linking before outbound">
-        <div class="section-heading"><div><h2>Product and destination</h2><p>This assignment connects the tote to production and is mandatory before Outbound.</p></div></div>
-        <ol class="handoff-steps">
-          <li><span>1</span><div><h3>Scan the Inbound-ready tote</h3><p>Use the product-link station. The active tote record must be <code>inbound-ready</code> or already <code>product-linked</code>.</p></div></li><li><span>2</span><div><h3>Select the active product line</h3><p>Choose the line and product that physically match the tote.</p></div></li><li><span>3</span><div><h3>Confirm the destination</h3><p>Every linked line needs a nonblank destination. A product without a destination is incomplete.</p></div></li><li><span>4</span><div><h3>Verify the link</h3><p>The tote becomes <code>product-linked</code>. Outbound still validates every link again before accepting the QR.</p></div></li>
-        </ol>
-        <div class="alert warning-rule" role="note"><svg class="icon"><use href="./assets/icons.svg#triangle-alert"></use></svg><div><strong>Do not guess a destination.</strong><span>If the physical destination is unknown, stop and ask the supervisor. Incorrect traceability is harder to repair after Outbound.</span></div></div>
-      </section>
+/* ---------- tables ---------- */
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+table { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 12px var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: var(--bg); }
+tr:last-child td { border-bottom: 0; }
+@media (max-width: 560px) { .tbl table { min-width: 520px; } }
 
-      <section class="manual-section station-section" id="outbound" data-search-title="Outbound station loaded tote fish water ice QR instructions">
-        <div class="section-heading station-heading"><div><span class="badge station-badge">Loaded tote</span><h2>Outbound station</h2><p>Outbound validates the tote assignment, records product weight, dispenses water first, then ice, and marks the tote for dispatch.</p></div><div class="material-sequence" aria-label="Outbound automatic sequence"><span>Water</span><i></i><span>Settle</span><i></i><span>Ice</span><i></i><span>Settle</span><i></i><span>QR</span></div></div>
-        <div class="preflight-block"><h3>Before pressing START</h3><div class="preflight-grid"><div><strong>Loaded tote</strong><span>Product is fully inside and stable.</span></div><div><strong>Completed Inbound</strong><span>The tote has an active Inbound record.</span></div><div><strong>Product linked</strong><span>At least one product line is assigned.</span></div><div><strong>Destination complete</strong><span>Every link has a destination.</span></div></div></div>
-        <div class="interface-layout interface-layout-reverse">
-          <figure class="screen-figure"><div class="screen-shot"><img src="./assets/outbound-web-interface.png" alt="Current Outbound station screen with connection status, QR controls, current status, fish weight, history, and settings"><span class="screen-marker marker-connections">1</span><span class="screen-marker marker-scan">2</span><span class="screen-marker marker-manual">3</span><span class="screen-marker marker-status">4</span><span class="screen-marker marker-history">5</span><span class="screen-marker marker-settings">6</span></div><figcaption>Current Outbound screen</figcaption></figure>
-          <ol class="screen-key"><li><span>1</span><div><strong>Connections</strong><p>Server and Machine must both show Connected.</p></div></li><li><span>2</span><div><strong>Scan QR Code</strong><p>Camera fallback during the QR request.</p></div></li><li><span>3</span><div><strong>Manual Tote ID</strong><p>Fallback when the printed ID can be read.</p></div></li><li><span>4</span><div><strong>Current Status</strong><p>Shows live weight, fish weight, and saved Outbound materials.</p></div></li><li><span>5</span><div><strong>History &amp; Log</strong><p>Confirms the Outbound update reached the backend.</p></div></li><li><span>6</span><div><strong>Settings</strong><p>Supervisor-only Outbound targets and compensation.</p></div></li></ol>
-        </div>
-        <ol class="procedure-steps">
-          <li><span class="step-number">1</span><div><h3>Place and center the loaded tote</h3><p>Keep all product inside the tote and wait for a stable gross weight.</p><small>You should see: <code>IDLE — READY</code>.</small></div></li><li><span class="step-number">2</span><div><h3>Press START once</h3><p>The controller begins the Outbound sequence with water.</p><small>You should see: <code>DISPENSING_WATER</code>.</small></div></li><li><span class="step-number">3</span><div><h3>Leave the tote still during water settling</h3><p>The valve closes at target and the final water addition is saved only after movement settles.</p><small>You should see: <code>SETTLING_WATER</code>. START does nothing here.</small></div></li><li><span class="step-number">4</span><div><h3>Wait through ice and ice settling</h3><p>The auger stops early using learned residual-tail compensation. Let all remaining ice fall.</p><small>You should see: <code>DISPENSING_ICE</code>, then <code>SETTLING_ICE</code>.</small></div></li><li><span class="step-number">5</span><div><h3>Scan the Tote ID</h3><p>At <code>WAITING_TOTE_ID</code>, scan the same physical tote. The backend validates lifecycle, product links, and destinations.</p><small>You should see: Tote ID and calculated Fish Weight populate.</small></div></li><li><span class="step-number">6</span><div><h3>Confirm and dispatch</h3><p>Verify the tote appears in recent Outbound records before it leaves the station.</p><small>You should see: <code>COMPLETED</code>, then lifecycle advances toward <code>in-transit</code>.</small></div></li>
-        </ol>
-        <div class="station-rules"><div class="do-panel"><h3>Do</h3><ul><li>Check product and destination before starting.</li><li>Keep the tote centered through both settling stages.</li><li>Stop and investigate an impossible fish weight.</li></ul></div><div class="dont-panel"><h3>Do not</h3><ul><li>Do not bypass a rejected Tote ID.</li><li>Do not dispatch before the recent record appears.</li><li>Do not assume a known QR is Outbound-ready.</li></ul></div></div>
-      </section>
+/* ---------- checklist ---------- */
+.check { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: none; }
+.check label { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px 14px; min-height: 64px; border-radius: 8px; background: var(--paper); border: 1px solid var(--line); cursor: pointer; transition: border-color .2s ease, background-color .2s ease, transform .16s var(--ease-out); }
+.check label:active { transform: scale(.99); }
+.check input { appearance: none; margin: 0; width: 24px; height: 24px; border-radius: 6px; border: 2px solid var(--key-edge); background: var(--paper); display: grid; place-items: center; cursor: pointer; transition: background-color .15s ease, border-color .15s ease; }
+.check input::after { content: ""; width: 6px; height: 12px; border: solid #fff; border-width: 0 3px 3px 0; transform: translateY(-1px) rotate(45deg) scale(.4); opacity: 0; transition: transform .2s var(--ease-out), opacity .15s ease; }
+.check input:checked { background: var(--ok); border-color: var(--ok); }
+.check input:checked::after { opacity: 1; transform: translateY(-1px) rotate(45deg) scale(1); }
+.check label:has(input:checked) { border-color: color-mix(in srgb, var(--ok) 50%, var(--line)); background: var(--ok-bg); }
+.check b { display: block; font-weight: 600; }
+.check label > div > span { display: block; font-size: 14px; color: var(--muted); line-height: 1.45; }
+.ready { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 8px; border: 1px dashed var(--key-edge); background: var(--paper); font-weight: 600; transition: background-color .25s ease, border-color .25s ease, color .25s ease; }
+.ready.ok { background: var(--ok); border: 1px solid var(--ok); color: #fff; }
+.ready button { margin-left: auto; background: none; border: 1px solid currentColor; border-radius: 6px; padding: 4px 10px; font: 500 13px var(--body); cursor: pointer; opacity: .8; }
+@media (max-width: 720px) { .check { grid-template-columns: 1fr; } }
 
-      <section class="manual-section" id="receiving" data-search-title="Receiving packing offload cleaning release QR reuse">
-        <div class="section-heading"><div><h2>Receiving and offload</h2><p>Outbound is not the end of the cycle. Two packing confirmations are still required.</p></div></div>
-        <div class="receiving-flow"><article><span>1</span><div><h3>Confirm receiving</h3><p>At the receiving station, scan an <code>in-transit</code> tote and confirm arrival.</p><code>received-for-packing</code></div></article><article><span>2</span><div><h3>Confirm offload</h3><p>After the contents are physically removed, scan and confirm offload.</p><code>offloaded-to-clean</code></div></article><article><span>3</span><div><h3>Send to cleaning</h3><p>The previous cycle is now closed. The same QR may be used again only after this point.</p><code>QR released</code></div></article></div>
-        <div class="alert critical-rule" role="note"><svg class="icon"><use href="./assets/icons.svg#triangle-alert"></use></svg><div><strong>Never mark offload early.</strong><span><code>offloaded-to-clean</code> means the physical contents were removed. It is not a general reset button.</span></div></div>
-      </section>
+/* ---------- lamps ---------- */
+.lamp { width: 56px; height: 56px; border-radius: 50%; margin: 0 auto; background: radial-gradient(circle at 35% 30%, #4c6d55, var(--lamp-off) 65%, #1b3022); border: 5px solid #c7cfd4; box-shadow: inset 0 -3px 6px rgba(0,0,0,.4); }
+.lamp.lit { background: radial-gradient(circle at 35% 30%, #f0fff3, var(--lamp-on) 48%, #1fae4d); box-shadow: 0 0 22px 6px rgba(108,255,149,.5), inset 0 -3px 6px rgba(0,0,0,.15); }
+.push { width: 56px; height: 56px; border-radius: 50%; margin: 0 auto; border: 5px solid #c7cfd4; box-shadow: 0 4px 0 #7d878d, 0 6px 10px rgba(0,0,0,.25); }
+button.push { cursor: pointer; padding: 0; transition: transform .08s ease-out, box-shadow .08s ease-out; }
+button.push:active { transform: translateY(3px); box-shadow: 0 1px 0 #7d878d, 0 2px 4px rgba(0,0,0,.25); }
+.push.g { background: radial-gradient(circle at 35% 30%, #97f3ad, #1f9f45 60%, #0d5c25); }
+.push.r { background: radial-gradient(circle at 35% 30%, #ff9585, #d02b1d 60%, #8e1309); }
+.cab { background: linear-gradient(160deg, #eef1f3, #b8c2c9); border: 2px solid #8b969d; border-radius: 12px; padding: 18px 20px 20px; color: #14232d; display: grid; grid-template-columns: repeat(2, auto); gap: 16px 28px; justify-content: center; justify-items: center; box-shadow: inset 0 1px 0 #fff; }
+.cab .lab { background: #111; color: #fff; font: 600 11.5px/1 var(--body); padding: 4px 7px; border-radius: 2px; margin-bottom: 8px; display: inline-block; }
+.cab .cell { text-align: center; }
 
-      <section class="manual-section" id="controls" data-search-title="START pause resume STOP cancel controls behavior">
-        <div class="section-heading"><div><h2>Pause, resume, and stop</h2><p>START pauses only while ice or water is actively dispensing. STOP cancels the active cycle.</p></div></div>
-        <div class="control-cards"><article class="control-card control-start"><svg class="icon"><use href="./assets/icons.svg#play"></use></svg><div><h3>START in IDLE</h3><p>Begins a new automatic cycle when weight and machine checks pass.</p></div></article><article class="control-card control-pause"><svg class="icon"><use href="./assets/icons.svg#pause"></use></svg><div><h3>START while dispensing</h3><p>Stops the active dispenser and enters <code>PAUSED</code>. Press START again to resume the same material.</p></div></article><article class="control-card control-stop"><svg class="icon"><use href="./assets/icons.svg#square"></use></svg><div><h3>STOP at any active stage</h3><p>Cancels the cycle. Do not treat canceled weights as a completed record.</p></div></article></div>
-        <div class="table-wrap"><table class="table control-table"><thead><tr><th>Current state</th><th>Press START</th><th>Press STOP</th></tr></thead><tbody><tr><td><code>IDLE</code></td><td>Start a cycle</td><td>No active cycle</td></tr><tr><td><code>DISPENSING_ICE</code></td><td>Pause ice</td><td>Cancel cycle</td></tr><tr><td><code>DISPENSING_WATER</code></td><td>Pause water</td><td>Cancel cycle</td></tr><tr><td><code>PAUSED</code></td><td>Resume saved stage</td><td>Cancel cycle</td></tr><tr><td><code>SETTLING_ICE</code> / <code>SETTLING_WATER</code></td><td>No action</td><td>Cancel cycle</td></tr><tr><td><code>WAITING_TOTE_ID</code></td><td>No action</td><td>Cancel cycle</td></tr></tbody></table></div>
-        <div class="pause-example"><h3>Example: the tote shifts while water is flowing</h3><ol><li>Press START once. The water valve closes and state becomes <code>PAUSED</code>.</li><li>Correct the tote position without removing it from the scale.</li><li>Press START once. Water resumes from the current measured weight.</li><li>When the valve closes automatically, leave the tote alone during <code>SETTLING_WATER</code>.</li></ol></div>
-      </section>
+.lamplab { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.lamplab .left { display: grid; gap: 12px; position: sticky; top: 24px; }
+.lamplab .cab .lamp { width: 64px; height: 64px; }
+.meaning { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; }
+.meaning .k { font: 600 11.5px var(--mono); color: var(--muted); letter-spacing: .02em; }
+.meaning h5 { margin: 0; font: 700 24px/1 var(--display); text-transform: uppercase; }
+.meaning dl { margin: 0; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 6px 12px; font-size: 15px; }
+.meaning dt { font: 600 11px/1.9 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.meaning dd { margin: 0; }
+.wave { position: relative; display: flex; gap: 2px; height: 14px; }
+.wave i { flex: 1; border-radius: 2px; background: var(--line); }
+.wave i.on { background: var(--ok); }
+.wave .head { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); border-radius: 1px; left: 0; }
+.wave-cap { display: flex; justify-content: space-between; font: 600 11px var(--mono); color: var(--muted); }
+.pats { display: grid; gap: 14px; }
+.pats h5 { margin: 0 0 6px; font: 600 12px var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.patgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pat { display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 12px; align-items: center; text-align: left; min-height: 56px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease, transform .16s var(--ease-out); }
+.pat:active { transform: scale(.98); }
+.pat[aria-checked="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--tip-bg); }
+.pat .m { grid-row: 1 / 3; width: 18px; height: 18px; border-radius: 50%; background: var(--lamp-off); border: 3px solid var(--key-edge); }
+.pat .m.lit { background: var(--lamp-on); box-shadow: 0 0 8px var(--lamp-on); }
+.pat b { font-weight: 600; font-size: 15px; line-height: 1.25; }
+.pat small { font-size: 13.5px; color: var(--muted); line-height: 1.3; }
+@media (hover: hover) and (pointer: fine) { .pat:hover { border-color: var(--accent); } }
+@media (max-width: 820px) { .lamplab { grid-template-columns: 1fr; } .lamplab .left { position: static; max-width: 360px; } }
+@media (max-width: 420px) { .patgrid { grid-template-columns: 1fr; } }
+.lampcell { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.lampcell i { width: 12px; height: 12px; border-radius: 50%; background: var(--lamp-off); border: 2px solid var(--key-edge); flex: none; }
+.lampcell i.lit { background: var(--lamp-on); border-color: #1fae4d; }
 
-      <section class="manual-section" id="states" data-search-title="Machine states indicator lights blink patterns BLE QR">
-        <div class="section-heading"><div><h2>Watch the lights before you act</h2><p>Choose an indicator and a machine condition. The cabinet below repeats the same on-and-off timing generated by the controller firmware.</p></div></div>
+/* ---------- trainer ---------- */
+.trainer { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.tr-top { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; }
+.seg { display: inline-flex; padding: 3px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); }
+.seg button { min-height: 38px; padding: 0 14px; border: 0; border-radius: 6px; background: transparent; cursor: pointer; font-weight: 600; font-size: 14.5px; color: var(--muted); transition: background-color .15s ease, color .15s ease, transform .16s var(--ease-out); }
+.seg button[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.seg button:active { transform: scale(.97); }
+.scene { border: 1px solid var(--line); border-radius: 8px; background: var(--bg); overflow: hidden; }
+.scene svg { display: block; width: 100%; height: auto; }
+.screen { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; }
+.screen .sh { background: #b5121b; color: #fff; padding: 9px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+.screen .sh small { font-weight: 500; opacity: .85; }
+.screen .conn { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 7px 14px; font-size: 13px; color: var(--muted); border-bottom: 1px solid var(--line); }
+.screen .conn i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); margin-right: 6px; vertical-align: 1px; }
+.screen .conn i.off { background: var(--stop); }
+.screen .bd { padding: 14px; display: grid; gap: 10px; }
+.st-line { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.st-label { font: 600 11px var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.st-w { font: 600 15px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.st-name { font: 600 clamp(18px, 2.1vw, 22px)/1.2 var(--mono); transition: color .2s ease; }
+.st-name.stop { color: var(--stop); } .st-name.done { color: var(--ok); }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fields div { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; }
+.fields small { display: block; font-size: 12px; color: var(--muted); }
+.fields b { font: 600 16px var(--mono); font-variant-numeric: tabular-nums; }
+.prog { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.prog i { display: block; height: 100%; width: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+.panel { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: start; }
+.tg-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.tg { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; font-weight: 600; font-size: 14.5px; transition: background-color .15s ease, border-color .15s ease, transform .16s var(--ease-out); }
+.tg:active { transform: scale(.97); }
+.tg .sw { width: 34px; height: 20px; border-radius: 999px; background: var(--key-edge); position: relative; transition: background-color .2s ease; flex: none; }
+.tg .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s var(--ease-out); }
+.tg[aria-pressed="true"] .sw { background: var(--ok); }
+.tg[aria-pressed="true"] .sw::after { transform: translateX(14px); }
+.tg.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.log { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; max-height: 172px; overflow: auto; overscroll-behavior: contain; font-size: 14.5px; max-width: none; }
+.log li { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 10px; padding: 7px 10px; border-radius: 6px; background: var(--bg); }
+.log li:first-child { background: var(--tip-bg); }
+.log li.warn:first-child { background: var(--warn-bg); }
+.log li.err:first-child { background: var(--warn-bg); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--signal) 40%, transparent); }
+.log li.new { animation: logIn .25s var(--ease-out); }
+.log time { font: 600 12px/1.8 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+@keyframes logIn { from { opacity: 0; transform: translateY(-4px); } }
+.tr-foot { grid-column: 1 / -1; font-size: 13.5px; color: var(--muted); }
+.tries { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; padding-left: 22px; max-width: none; }
+@media (max-width: 820px) { .trainer { grid-template-columns: 1fr; } .panel { grid-template-columns: 1fr; } .panel .cab { justify-self: start; } .tries { grid-template-columns: 1fr; } }
 
-        <div class="light-demo" data-light-demo>
-          <figure class="cabinet-preview">
-            <div class="cabinet-crop">
-              <img src="./assets/inbound-control-cabinet.png" alt="Inbound Tote control cabinet with the Need ID and Ready indicator lights" width="1122" height="1402" loading="lazy">
-              <span class="cabinet-lamp cabinet-lamp-machine pattern-fast is-focused" data-cabinet-lamp="machine" aria-hidden="true"><span></span></span>
-              <span class="cabinet-lamp cabinet-lamp-ble pattern-solid" data-cabinet-lamp="ble" aria-hidden="true"><span></span></span>
-            </div>
-            <figcaption><strong>Inbound cabinet shown.</strong> Indicator 1 is the left <b>Need ID</b> lamp. Indicator 2 is the right <b>Ready</b> lamp. Outbound uses the same positions and timing.</figcaption>
-          </figure>
+/* ---------- problems ---------- */
+.probs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.prob { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.prob h4 { margin: 0; font-size: 16.5px; line-height: 1.3; font-weight: 600; }
+.prob dl { margin: 0; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 4px 12px; font-size: 14.5px; }
+.prob dt { font: 600 11px/1.9 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.prob dd { margin: 0; }
+@media (max-width: 720px) { .probs { grid-template-columns: 1fr; } }
 
-          <div class="light-demo-controls">
-            <div class="light-channel-tabs join" role="tablist" aria-label="Choose an indicator">
-              <button class="btn join-item light-channel-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="machinePatterns" data-light-channel="machine"><span>Indicator 1</span>Machine state</button>
-              <button class="btn join-item light-channel-tab" type="button" role="tab" aria-selected="false" aria-controls="blePatterns" data-light-channel="ble"><span>Indicator 2</span>BLE QR reader</button>
-            </div>
+/* ---------- examples ---------- */
+.ex { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ex article { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+.ex .v { font: 700 13px var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
+.ex h4 { margin: 0; font-size: 16.5px; font-weight: 600; }
+.ex p { font-size: 14.5px; color: var(--muted); }
+@media (max-width: 720px) { .ex { grid-template-columns: 1fr; } }
 
-            <div class="light-pattern-group" id="machinePatterns" role="group" aria-label="Indicator 1 patterns" data-pattern-group="machine">
-              <button class="btn light-pattern-button is-active" type="button" aria-pressed="true" data-pattern="fast"><span class="pattern-dot"></span><span><b>Dispensing</b><small>Fast blink</small></span></button>
-              <button class="btn light-pattern-button" type="button" aria-pressed="false" data-pattern="medium"><span class="pattern-dot"></span><span><b>Settling</b><small>Medium blink</small></span></button>
-              <button class="btn light-pattern-button" type="button" aria-pressed="false" data-pattern="short"><span class="pattern-dot"></span><span><b>Paused</b><small>Short flash</small></span></button>
-              <button class="btn light-pattern-button" type="button" aria-pressed="false" data-pattern="slow"><span class="pattern-dot"></span><span><b>Waiting for QR</b><small>Slow blink</small></span></button>
-              <button class="btn light-pattern-button" type="button" aria-pressed="false" data-pattern="solid"><span class="pattern-dot"></span><span><b>Completed</b><small>Solid on</small></span></button>
-              <button class="btn light-pattern-button" type="button" aria-pressed="false" data-pattern="error"><span class="pattern-dot pattern-dot-error"></span><span><b>Canceled / Error</b><small>Triple flash</small></span></button>
-              <button class="btn light-pattern-button" type="button" aria-pressed="false" data-pattern="off"><span class="pattern-dot pattern-dot-off"></span><span><b>Idle</b><small>Off</small></span></button>
-            </div>
+/* ---------- cheat sheet ---------- */
+.sheets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.sheet { background: var(--paper); border: 2px solid var(--ink); border-radius: 10px; padding: 16px; display: grid; gap: 12px; align-content: start; }
+.sheet header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; border-bottom: 2px solid var(--ink); padding-bottom: 10px; }
+.sheet header b { font: 700 26px/1 var(--display); text-transform: uppercase; }
+.sheet ol { font-size: 14.5px; gap: 4px; }
+.sheet .stopcall { font-size: 13.5px; background: var(--warn-bg); border-radius: 6px; padding: 8px 10px; }
+.sheet .stopcall b { color: var(--signal); }
+@media (max-width: 860px) { .sheets { grid-template-columns: 1fr; } }
 
-            <div class="light-pattern-group" id="blePatterns" role="group" aria-label="Indicator 2 patterns" data-pattern-group="ble" hidden>
-              <button class="btn light-pattern-button is-active" type="button" aria-pressed="true" data-pattern="solid"><span class="pattern-dot"></span><span><b>Connected</b><small>Solid on</small></span></button>
-              <button class="btn light-pattern-button" type="button" aria-pressed="false" data-pattern="slow"><span class="pattern-dot"></span><span><b>Searching</b><small>Slow blink</small></span></button>
-              <button class="btn light-pattern-button" type="button" aria-pressed="false" data-pattern="off"><span class="pattern-dot pattern-dot-off"></span><span><b>Not initialized</b><small>Off</small></span></button>
-            </div>
+/* ---------- supervisor ---------- */
+.supbanner { display: grid; gap: 8px; padding: 22px; border-radius: 10px; background: var(--warn-bg); }
+.supbanner h2 { color: var(--signal); }
+.foot-note { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-wrap: wrap; gap: 6px 20px; justify-content: space-between; }
 
-            <div class="light-explanation" aria-live="polite" aria-atomic="true">
-              <div class="light-explanation-head"><div><h3 id="lightPatternTitle">Dispensing ice or water</h3><code id="lightPatternState">DISPENSING_ICE / DISPENSING_WATER</code></div><button class="btn light-replay" id="restartLightPattern" type="button"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#play"></use></svg>Restart pattern</button></div>
-              <dl class="light-facts"><div><dt>What you see</dt><dd id="lightPatternTiming">250 ms on, then 250 ms off.</dd></div><div><dt>What it means</dt><dd id="lightPatternMeaning">Ice or water is actively dispensing.</dd></div><div><dt>What to do</dt><dd id="lightPatternAction">Keep the tote centered. Press START only if you need to pause.</dd></div></dl>
-              <div class="light-timeline" aria-label="One complete light pattern cycle"><div class="light-timeline-label"><span>One complete cycle</span><span id="lightPatternCycle">500 ms</span></div><div class="light-ticks" id="lightPatternTicks" style="--tick-count: 2"><span class="is-on"></span><span></span></div><div class="light-timeline-scale"><span>Starts</span><span>Each block = 250 ms</span><span>Repeats</span></div></div>
-            </div>
-          </div>
-        </div>
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+@media print {
+  .side, .topbar, .skip, .trainer, .embed, .tr-foot, .ready button, .tries { display: none !important; }
+  body { background: #fff; }
+  main { margin: 0; padding: 0; }
+  .col { gap: 28px; }
+  section { break-inside: avoid-page; }
+  .split > figure, .lamplab .left { position: static; }
+  .sheets { grid-template-columns: 1fr; }
+  .sheet { break-before: page; break-inside: avoid; }
+}
+</style>
+<a class="skip" href="#main">Skip to the manual</a>
 
-        <div class="light-reference">
-          <h3>Quick reference</h3>
-          <p>Always confirm the screen state when available. The light tells you the category; the screen gives the exact state.</p>
-          <div class="state-columns"><div><h4>Indicator 1 · Machine state</h4><div class="table-wrap"><table class="table state-table"><thead><tr><th>Pattern</th><th>State</th><th>Operator action</th></tr></thead><tbody><tr><td><span class="lamp lamp-off"></span>Off</td><td><code>IDLE</code></td><td>Ready for a tote.</td></tr><tr><td><span class="lamp lamp-fast"></span>250 ms on / 250 ms off</td><td>Dispensing ice or water</td><td>START may pause.</td></tr><tr><td><span class="lamp lamp-medium"></span>500 ms on / 500 ms off</td><td>Settling ice or water</td><td>Wait. Do not move the tote.</td></tr><tr><td><span class="lamp lamp-short"></span>500 ms on / 2.5 s off</td><td><code>PAUSED</code></td><td>Correct the issue; START resumes.</td></tr><tr><td><span class="lamp lamp-slow"></span>1 s on / 1 s off</td><td><code>WAITING_TOTE_ID</code></td><td>Scan the tote QR now.</td></tr><tr><td><span class="lamp lamp-solid"></span>Solid on</td><td><code>COMPLETED</code></td><td>Confirm the saved record.</td></tr><tr><td><span class="lamp lamp-error"></span>3 × 250 ms flashes, then 3.75 s off</td><td><code>CANCELED</code> or <code>ERROR</code></td><td>Inspect before restarting.</td></tr></tbody></table></div></div><div><h4>Indicator 2 · BLE QR reader</h4><div class="table-wrap"><table class="table state-table"><thead><tr><th>Pattern</th><th>State</th><th>Operator action</th></tr></thead><tbody><tr><td><span class="lamp lamp-solid"></span>Solid on</td><td>Reader connected</td><td>Scan when requested.</td></tr><tr><td><span class="lamp lamp-slow"></span>1 s on / 1 s off</td><td>Scanning, connecting, or lost</td><td>Wait; use the camera fallback if needed.</td></tr><tr><td><span class="lamp lamp-off"></span>Off</td><td>Reader not initialized</td><td>No QR scan is available yet.</td></tr></tbody></table></div></div></div>
-        </div>
-      </section>
+<div class="topbar">
+  <button type="button" id="menuBtn" aria-expanded="false" aria-controls="side">Menu</button>
+  <b>Tote System</b>
+  <button type="button" class="sbtn" id="searchBtn">Search</button>
+</div>
 
-      <section class="manual-section" id="troubleshooting" data-search-title="Troubleshooting symptoms errors disconnected weight QR rejection water ice">
-        <div class="section-heading"><div><h2>Troubleshooting</h2><p>Start with what you can see. Correct the physical or lifecycle cause; never bypass a validation message.</p></div></div>
-        <div class="troubleshooting-list">
-          <details class="collapse collapse-arrow" open><summary class="collapse-title"><span>Server shows Disconnected</span><small>Network or backend</small></summary><div class="collapse-content trouble-grid"><div><b>What it means</b><p>The screen cannot reach the Tote backend.</p></div><div><b>What to do</b><p>Check plant network and wait 30 seconds. Do not begin a new cycle.</p></div><div><b>Call a supervisor when</b><p>Other station screens are also offline or the status does not recover.</p></div></div></details>
-          <details class="collapse collapse-arrow"><summary class="collapse-title"><span>Machine shows Disconnected or Waiting</span><small>Controller link</small></summary><div class="collapse-content trouble-grid"><div><b>What it means</b><p>The backend is not receiving station-controller updates.</p></div><div><b>What to do</b><p>Confirm cabinet power and controller network connection. Keep the scale clear.</p></div><div><b>Call a supervisor when</b><p>The cabinet is powered but Machine never becomes Connected.</p></div></div></details>
-          <details class="collapse collapse-arrow"><summary class="collapse-title"><span>START does nothing</span><small>State or weight check</small></summary><div class="collapse-content trouble-grid"><div><b>What it means</b><p>The machine is not IDLE, the starting weight is invalid, or START is intentionally ignored.</p></div><div><b>What to do</b><p>Read Current Status. During settling or <code>WAITING_TOTE_ID</code>, wait or scan instead.</p></div><div><b>Call a supervisor when</b><p>State is IDLE, weight is valid and stable, and START still has no effect.</p></div></div></details>
-          <details class="collapse collapse-arrow"><summary class="collapse-title"><span>Weight is blank, jumping, or clearly wrong</span><small>Scale or obstruction</small></summary><div class="collapse-content trouble-grid"><div><b>What it means</b><p>The scale reading is unavailable or something is loading the scale incorrectly.</p></div><div><b>What to do</b><p>Stop. Center the tote and remove contact with rails, hoses, or frame.</p></div><div><b>Call a supervisor when</b><p>The empty scale remains wrong or a known load reads incorrectly.</p></div></div></details>
-          <details class="collapse collapse-arrow"><summary class="collapse-title"><span>The ice auger stops before the target</span><small>Usually normal</small></summary><div class="collapse-content trouble-grid"><div><b>What it means</b><p>The controller is predicting residual ice that will keep falling after STOP.</p></div><div><b>What to do</b><p>Wait through <code>SETTLING_ICE</code>. Judge the settled final weight, not the stop-request weight.</p></div><div><b>Call a supervisor when</b><p>The final settled ice is repeatedly far from target.</p></div></div></details>
-          <details class="collapse collapse-arrow"><summary class="collapse-title"><span>Water does not flow</span><small>Supply, air, or valve</small></summary><div class="collapse-content trouble-grid"><div><b>What it means</b><p>The valve command may be active but water or air pressure is unavailable.</p></div><div><b>What to do</b><p>Press STOP. Check the regulated water supply and visible pressure condition.</p></div><div><b>Call a supervisor when</b><p>Supply is available but the valve still does not deliver water.</p></div></div></details>
-          <details class="collapse collapse-arrow"><summary class="collapse-title"><span>The QR does not scan</span><small>BLE, camera, or timing</small></summary><div class="collapse-content trouble-grid"><div><b>What it means</b><p>The machine may not be requesting an ID, the BLE reader may be searching, or the label may be damaged.</p></div><div><b>What to do</b><p>Wait for <code>WAITING_TOTE_ID</code>. Try BLE again, then browser camera, then manual Tote ID.</p></div><div><b>Call a supervisor when</b><p>The label is unreadable or all three input methods fail.</p></div></div></details>
-          <details class="collapse collapse-arrow"><summary class="collapse-title"><span>Inbound says the tote already has an active cycle</span><small>Reuse blocked</small></summary><div class="collapse-content trouble-grid"><div><b>What it means</b><p>The previous record has not reached <code>offloaded-to-clean</code>.</p></div><div><b>What to do</b><p>Find the tote in Viewer and complete the missing receiving or offload step.</p></div><div><b>Call a supervisor when</b><p>The physical tote is empty but its system record shows a different location or stage.</p></div></div></details>
-          <details class="collapse collapse-arrow"><summary class="collapse-title"><span>Outbound rejects a known Tote ID</span><small>Lifecycle or assignment</small></summary><div class="collapse-content trouble-grid"><div><b>What it means</b><p>The tote exists, but is not ready for Outbound.</p></div><div><b>What to do</b><p>Check completed Inbound, at least one product link, and a destination on every link.</p></div><div><b>Call a supervisor when</b><p>All requirements look correct but the rejection continues.</p></div></div></details>
-          <details class="collapse collapse-arrow"><summary class="collapse-title"><span>Indicator 1 triple-flashes</span><small>Canceled or error</small></summary><div class="collapse-content trouble-grid"><div><b>What it means</b><p>The cycle was canceled or the controller detected an error.</p></div><div><b>What to do</b><p>Read the station log. Verify dispensers are off and inspect the tote and scale before restarting.</p></div><div><b>Call a supervisor when</b><p>The cause is not obvious, material continued flowing, or the same error repeats.</p></div></div></details>
-          <details class="collapse collapse-arrow"><summary class="collapse-title"><span>The physical tote and system record disagree</span><small>Traceability stop</small></summary><div class="collapse-content trouble-grid"><div><b>What it means</b><p>The wrong QR may have been scanned or a physical handoff was not recorded.</p></div><div><b>What to do</b><p>Stop moving the tote. Record the physical location and check Viewer and station history.</p></div><div><b>Call a supervisor when</b><p>Always. Do not edit, reset, or close a record without identifying the real tote.</p></div></div></details>
-        </div>
-      </section>
-
-      <section class="manual-section" id="rules" data-search-title="Do and do not operator rules safety traceability">
-        <div class="section-heading"><div><h2>Do and do not</h2><p>These rules protect weight accuracy, equipment, and traceability.</p></div></div>
-        <div class="rules-board"><article class="do-panel"><h3><svg class="icon"><use href="./assets/icons.svg#check"></use></svg>Do</h3><ul><li>Read the machine state before pressing a button.</li><li>Keep the tote centered and untouched during settling.</li><li>Confirm both connections before each cycle.</li><li>Scan only the QR attached to the physical tote on the scale.</li><li>Verify History &amp; Log before moving the tote onward.</li><li>Stop and ask when physical reality and the record disagree.</li></ul></article><article class="dont-panel"><h3><svg class="icon"><use href="./assets/icons.svg#circle-x"></use></svg>Do not</h3><ul><li>Do not control ice by time or estimate it by eye.</li><li>Do not move the tote during <code>SETTLING_ICE</code> or <code>SETTLING_WATER</code>.</li><li>Do not press START repeatedly when the machine is waiting for QR.</li><li>Do not bypass missing product or destination data.</li><li>Do not use <code>offloaded-to-clean</code> as a reset.</li><li>Do not continue after an impossible weight or unknown error.</li></ul></article></div>
-      </section>
-
-      <section class="manual-section supervisor-section" id="supervisor" data-search-title="Supervisor settings predictive ice stop settling targets manual mode">
-        <div class="section-heading"><div><span class="badge supervisor-badge">Supervisor only</span><h2>Settings and manual mode</h2><p>These controls change how the machine dispenses or how lifecycle exceptions are resolved.</p></div></div>
-        <div class="alert supervisor-warning" role="note"><svg class="icon"><use href="./assets/icons.svg#info"></use></svg><div><strong>Operators should not change settings.</strong><span>Record every change, station, old value, new value, reason, and result.</span></div></div>
-        <div class="supervisor-grid"><article><h3>Dispensing targets</h3><p>Ice and water targets are measured by weight. Confirm the correct station and product requirement before changing them.</p></article><article><h3>Predictive ice stop</h3><p>The controller requests STOP at <code>target ice − expected residual tail</code>. After settling, it learns the difference between stop-request weight and final weight.</p></article><article><h3>Settling period</h3><p>Both materials use a settling state. The saved value is the final stable measurement, not the instant the auger or valve stops.</p></article><article><h3>Lifecycle exceptions</h3><p>Never delete or close a record just to make a QR reusable. Find the missing physical stage and complete it through the correct station.</p></article></div>
-        <div class="manual-mode-layout"><figure class="feature-figure"><img src="./assets/manual-control-panel.png" alt="Manual control panel with Auto Manual selector and separate ice and water controls"><figcaption>Manual control panel</figcaption></figure><div><div class="danger-banner"><strong>Manual mode has no automatic target stop.</strong><span>Use only when automatic operation has failed and a supervisor owns the decision.</span></div><ol class="compact-steps"><li>Confirm automatic mode cannot be recovered safely.</li><li>Move the selector to Manual.</li><li>Watch the physical scale continuously.</li><li>Control water and ice with their dedicated start and stop controls.</li><li>Account for residual ice after the auger stop command.</li><li>Return the selector to Auto.</li><li>Verify whether a valid database record exists. Manual dispensing does not prove a completed automatic cycle.</li></ol></div></div>
-      </section>
-
-      <section class="manual-section quick-reference-section" id="quick-reference" data-search-title="Printable quick reference card inbound outbound controls">
-        <div class="section-heading"><div><h2>Printable quick card</h2><p>Post this near the stations for normal operation. Use the full manual for errors.</p></div></div>
-        <div class="quick-reference"><article><header><span>IN</span><div><h3>Inbound</h3><p>Empty tote</p></div></header><ol><li>Connections green; scale stable.</li><li>Center empty tote.</li><li>Press START once.</li><li>Wait: ice, settle, water, settle.</li><li>At <code>WAITING_TOTE_ID</code>, scan QR.</li><li>Confirm recent record; remove tote.</li></ol></article><article><header><span>LINK</span><div><h3>Product link</h3><p>Before Outbound</p></div></header><ol><li>Scan Inbound-ready tote.</li><li>Select correct active product line.</li><li>Confirm destination on every link.</li><li>Verify <code>product-linked</code>.</li></ol></article><article><header><span>OUT</span><div><h3>Outbound</h3><p>Loaded tote</p></div></header><ol><li>Connections green; scale stable.</li><li>Center loaded tote.</li><li>Press START once.</li><li>Wait: water, settle, ice, settle.</li><li>At <code>WAITING_TOTE_ID</code>, scan QR.</li><li>Confirm recent record; dispatch tote.</li></ol></article><article><header><span>END</span><div><h3>Receive and release</h3><p>Close the cycle</p></div></header><ol><li>Receive only <code>in-transit</code> tote.</li><li>Remove contents physically.</li><li>Confirm offload.</li><li>Verify <code>offloaded-to-clean</code>.</li></ol></article></div>
-        <div class="quick-controls"><div><strong>START during dispensing</strong><span>Pause or resume</span></div><div><strong>START during settling or QR wait</strong><span>No action</span></div><div><strong>STOP</strong><span>Cancel active cycle</span></div><div><strong>Triple flash</strong><span>Canceled or error</span></div></div>
-      </section>
-
-      <footer class="manual-footer"><p><strong>Tote Operations Manual</strong> · Floor reference for Inbound, Outbound, and the complete tote lifecycle.</p><p>When the physical tote and system record disagree, stop and contact the supervisor.</p></footer>
-    </main>
+<aside class="side" id="side">
+  <a class="back" href="/" data-back hidden>&larr; Back to the station</a>
+  <a class="brand" href="#top"><b>Tote System</b><span>Totes · Operator manual</span></a>
+  <div class="search" role="search">
+    <label for="q" class="sr">Search the manual</label>
+    <input id="q" type="search" placeholder="Search the manual…" autocomplete="off" spellcheck="false" aria-controls="results">
+    <kbd class="slash" aria-hidden="true">/</kbd>
   </div>
+  <div class="results" id="results" hidden aria-live="polite"></div>
+  <nav aria-label="Manual index" id="toc">
+    <div>
+      <h4>Start here</h4>
+      <ol>
+        <li><a href="#journey" data-k="route stops status lifecycle record trip reuse"><span class="n">01</span>The tote's journey</a>
+          <ul class="topics"><li><a href="#journey-stops">Six stops</a></li><li><a href="#journey-status">The status at each stop</a></li><li><a href="#journey-trip">One trip, one record</a></li></ul></li>
+        <li><a href="#shift" data-k="checklist start shift before connected idle ready"><span class="n">02</span>Start of shift</a>
+          <ul class="topics"><li><a href="#shift-check">Pre-shift checklist</a></li><li><a href="#shift-screen">The station screen</a></li></ul></li>
+        <li><a href="#cabinet" data-k="buttons start stop release conveyor on off z601 indicator door lock"><span class="n">03</span>The cabinet</a>
+          <ul class="topics"><li><a href="#cabinet-controls">Buttons and lamps</a></li><li><a href="#cabinet-floor">On the floor</a></li></ul></li>
+        <li><a href="#lights" data-k="lamp lamps need id ready blink flash pattern"><span class="n">04</span>The lights</a>
+          <ul class="topics"><li><a href="#lights-try">Try each pattern</a></li><li><a href="#lights-all">All patterns at a glance</a></li></ul></li>
+        <li><a href="#cycle" data-k="states dispensing settling waiting completed auger tail ice room animation"><span class="n">05</span>How a cycle runs</a>
+          <ul class="topics"><li><a href="#cycle-states">What the screen says</a></li><li><a href="#cycle-room">The ice room</a></li><li><a href="#cycle-tail">Why the ice stops early</a></li></ul></li>
+        <li><a href="#trainer" data-k="practise simulator try trainer"><span class="n">06</span>Practise a cycle</a>
+          <ul class="topics"><li><a href="#trainer-try">Things to try</a></li></ul></li>
+      </ol>
+    </div>
+    <div>
+      <h4>At the station</h4>
+      <ol>
+        <li><a href="#inbound" data-k="inbound fill empty tote ice water"><span class="n">07</span>Inbound: fill</a>
+          <ul class="topics"><li><a href="#inbound-steps">Step by step</a></li><li><a href="#inbound-dd">Do and don't</a></li></ul></li>
+        <li><a href="#link" data-k="link line product destination f1 f2a f2b f2c"><span class="n">08</span>Link to a line</a>
+          <ul class="topics"><li><a href="#link-steps">Step by step</a></li></ul></li>
+        <li><a href="#outbound" data-k="outbound fish weight water ice release manual capture hand"><span class="n">09</span>Outbound: top up</a>
+          <ul class="topics"><li><a href="#outbound-steps">Step by step</a></li><li><a href="#outbound-fish">How fish weight is worked out</a></li><li><a href="#outbound-manual">Manual capture</a></li><li><a href="#outbound-dd">Do and don't</a></li></ul></li>
+        <li><a href="#pause" data-k="pause resume stop cancel"><span class="n">10</span>Pause, resume, stop</a>
+          <ul class="topics"><li><a href="#pause-table">What START and STOP do</a></li><li><a href="#pause-example">Example: the tote moves</a></li></ul></li>
+      </ol>
+    </div>
+    <div>
+      <h4>After the station</h4>
+      <ol>
+        <li><a href="#door" data-k="door forklift m5 destination in-transit radio"><span class="n">11</span>Door &amp; forklift</a>
+          <ul class="topics"><li><a href="#door-steps">Step by step</a></li><li><a href="#door-screen">Forklift messages</a></li></ul></li>
+        <li><a href="#receive" data-k="receive offload packing cleaning"><span class="n">12</span>Receive &amp; offload</a>
+          <ul class="topics"><li><a href="#receive-scan">Receive at the line</a></li><li><a href="#receive-offload">Offload to cleaning</a></li></ul></li>
+        <li><a href="#app" data-k="app dashboard production monitor active totes viewer manage tag manual edited"><span class="n">13</span>Watch it in the app</a>
+          <ul class="topics"><li><a href="#app-dash">Dashboard</a></li><li><a href="#app-totes">Active totes and viewer</a></li></ul></li>
+      </ol>
+    </div>
+    <div>
+      <h4>When something's off</h4>
+      <ol>
+        <li><a href="#problems" data-k="troubleshooting problem error"><span class="n">14</span>Problems</a>
+          <ul class="topics"><li><a href="#problems-lamp">Lamps and screen</a></li><li><a href="#problems-weight">Weight, ice and water</a></li><li><a href="#problems-record">Records and IDs</a></li><li><a href="#problems-forklift">Forklift</a></li></ul></li>
+        <li><a href="#dodont" data-k="rules examples good wrong"><span class="n">15</span>Do &amp; don't</a>
+          <ul class="topics"><li><a href="#dodont-rules">The rules</a></li><li><a href="#dodont-examples">Real examples</a></li></ul></li>
+        <li><a href="#cheat" data-k="cheat sheet print card"><span class="n">16</span>Cheat sheet</a></li>
+      </ol>
+    </div>
+    <div>
+      <h4>Supervisor only</h4>
+      <ol class="sup">
+        <li><a href="#settings" data-k="targets settings min weight tail learn"><span class="n">17</span>Targets &amp; settings</a>
+          <ul class="topics"><li><a href="#settings-change">Change a target</a></li><li><a href="#settings-tail">The learned ice tail</a></li></ul></li>
+        <li><a href="#manual" data-k="manual mode auto selector ice start water start"><span class="n">18</span>Manual mode</a></li>
+        <li><a href="#readers" data-k="cameras qr reader bluetooth ble raspberry fresh ttl pi swap reconnect"><span class="n">19</span>Cameras &amp; QR readers</a>
+          <ul class="topics"><li><a href="#readers-list">Which camera talks to what</a></li><li><a href="#readers-link">Camera and station keep in touch</a></li><li><a href="#readers-fresh">Only a label in view</a></li></ul></li>
+        <li><a href="#override" data-k="override status stuck wrong stage move back skip reason manage fix"><span class="n">20</span>Fix a tote's status</a>
+          <ul class="topics"><li><a href="#override-steps">Step by step</a></li><li><a href="#override-rules">The rules</a></li></ul></li>
+        <li><a href="#access" data-k="accounts users passwords manager operator"><span class="n">21</span>Accounts</a></li>
+      </ol>
+    </div>
+  </nav>
+  <div class="foot"><span>Screens from the live server, Nov–Dec 2026. Readings are examples.</span><button type="button" id="themeBtn">Light / dark</button></div>
+</aside>
 
-  <button class="btn btn-circle back-to-top" id="backToTop" type="button" aria-label="Back to top"><svg class="icon"><use href="./assets/icons.svg#arrow-up"></use></svg></button>
-  <script src="./manual.js" defer></script>
-</body>
-</html>
+<main id="main" tabindex="-1">
+<div class="col">
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="top">
+  <span class="eyebrow">Ayam Brand · Tote traceability</span>
+  <h1>Tote System Manual</h1>
+  <p class="lede">How a tote travels through the plant: filled with ice and water, linked to a product line, topped up with the fish, driven to its line, then received and sent to cleaning. Each stop weighs or scans it, so every trip has a full record.</p>
+  <div class="meta"><span>App <b><code>10.20.30.100:3000/app</code></b></span><span>Scale <b>Z601</b>, 1 kg</span><span>Tote ID: <b>QR label</b> on the tote</span></div>
+  <div class="flow" aria-label="The tote's six stops">
+    <a href="#inbound" style="--c:var(--s-in)"><i>Step 1</i><b>Inbound</b><span>Empty tote gets ice, then water</span><span class="pill" style="--c:var(--s-in)">inbound-ready</span></a>
+    <a href="#link" style="--c:var(--s-link)"><i>Step 2</i><b>Link</b><span>Choose the product line</span><span class="pill" style="--c:var(--s-link)">product-linked</span></a>
+    <a href="#outbound" style="--c:var(--s-out)"><i>Step 3</i><b>Outbound</b><span>Fish weighed, water then ice</span><span class="pill" style="--c:var(--s-out)">outbound-ready</span></a>
+    <a href="#door" style="--c:var(--s-transit)"><i>Step 4</i><b>Door</b><span>Forklift shows where to go</span><span class="pill" style="--c:var(--s-transit)">in-transit</span></a>
+    <a href="#receive-scan" style="--c:var(--s-recv)"><i>Step 5</i><b>Receive</b><span>Scanned at the packing line</span><span class="pill" style="--c:var(--s-recv)">received-for-packing</span></a>
+    <a href="#receive-offload" style="--c:var(--s-clean)"><i>Step 6</i><b>Offload</b><span>Emptied, sent to cleaning</span><span class="pill" style="--c:var(--s-clean)">offloaded-to-clean</span></a>
+  </div>
+</section>
+
+<!-- ================= 01 JOURNEY ================= -->
+<section id="journey">
+  <h2><span class="n">01</span>The tote's journey</h2>
+  <p>One QR label follows the tote. Every stop that touches it adds a weight or a status, so the system always knows where the tote is and what is inside.</p>
+  <h3 id="journey-stops">Six stops</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Stop</th><th>Where</th><th>What happens</th></tr></thead>
+    <tbody>
+      <tr><td>1 · Inbound</td><td>Ice room, right</td><td>Empty tote gets ice, then water. The trip record is created.</td></tr>
+      <tr><td>2 · Link</td><td>Phone or tablet</td><td>The tote is assigned to a product line and a destination.</td></tr>
+      <tr><td>3 · Outbound</td><td>Ice room, left</td><td>Loaded tote is weighed, gets water, then ice. Fish weight is worked out.</td></tr>
+      <tr><td>4 · Door</td><td>Exit door</td><td>A camera reads the tote; the forklift screen shows the destination.</td></tr>
+      <tr><td>5 · Receive</td><td>Packing line</td><td>The tote is scanned when it arrives.</td></tr>
+      <tr><td>6 · Offload</td><td>Packing line</td><td>The empty tote is scanned and goes to cleaning.</td></tr>
+    </tbody>
+  </table></div>
+  <h3 id="journey-status">The status at each stop</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Status</th><th>Set by</th><th>It means</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill" style="--c:var(--s-in)">inbound-ready</span></td><td>Inbound station</td><td>Filled with ice and water.</td></tr>
+      <tr><td><span class="pill" style="--c:var(--s-link)">product-linked</span></td><td>Link page</td><td>Has a product line and a destination.</td></tr>
+      <tr><td><span class="pill" style="--c:var(--s-out)">outbound-ready</span></td><td>Outbound station, or <a href="#outbound-manual">Manual capture</a></td><td>Fish weighed, water and ice added.</td></tr>
+      <tr><td><span class="pill" style="--c:var(--s-transit)">in-transit</span></td><td>Door camera</td><td>Left through the door; the forklift has its destination.</td></tr>
+      <tr><td><span class="pill" style="--c:var(--s-recv)">received-for-packing</span></td><td>Receiver page</td><td>Arrived at the packing line.</td></tr>
+      <tr><td><span class="pill" style="--c:var(--s-clean)">offloaded-to-clean</span></td><td>Offload page</td><td>Emptied and sent to cleaning. The QR is free again.</td></tr>
+    </tbody>
+  </table></div>
+  <h3 id="journey-trip">One trip, one record</h3>
+  <div class="note info"><p>The same tote is used again and again. Each trip is a new record and the old ones stay in the history. A tote can start a new trip only after its last one reached <span class="pill" style="--c:var(--s-clean)">offloaded-to-clean</span>.</p></div>
+</section>
+
+<!-- ================= 02 SHIFT ================= -->
+<section id="shift">
+  <h2><span class="n">02</span>Start of shift</h2>
+  <p>Thirty seconds before the first tote, and again whenever something looks different. Tick each one as you check it.</p>
+  <h3 id="shift-check">Pre-shift checklist</h3>
+  <ul class="check" id="checklist">
+    <li><label><input type="checkbox"><div><b>Screen: two green dots</b><span><span class="status s-green">Server</span> and <span class="status s-green">Machine</span> say Connected. Red means no network: don't start.</span></div></label></li>
+    <li><label><input type="checkbox"><div><b>Screen says <span class="scr">IDLE — READY</span></b><span>Anything else means a cycle is still open.</span></div></label></li>
+    <li><label><input type="checkbox"><div><b>Ready lamp is on</b><span>The QR camera is connected. If it blinks, wait up to a minute.</span></div></label></li>
+    <li><label><input type="checkbox"><div><b>Need ID lamp is off</b><span>The station is idle. Any blinking means it is still working.</span></div></label></li>
+    <li><label><input type="checkbox"><div><b>Scale clear, about 0 kg</b><span>Nothing leaning on the rollers, frame or hose.</span></div></label></li>
+    <li><label><input type="checkbox"><div><b>Lens and labels clean</b><span>Ice, drops or a torn label stop the camera reading. Wipe with a dry cloth.</span></div></label></li>
+  </ul>
+  <div class="ready" id="ready" aria-live="polite"><span id="readyText">0 of 6 checked</span><button type="button" id="resetCheck">Clear</button></div>
+  <h3 id="shift-screen">The station screen</h3>
+  <div class="split">
+    <ul class="legend">
+      <li><b>1</b><div>Connections<span>Server and Machine. Both green before you start.</span></div></li>
+      <li><b>2</b><div>Scan QR Code / type the ID<span>Backup only, for when the camera can't read the label.</span></div></li>
+      <li><b>3</b><div>Current status<span>The step the station is on, and the live weight.</span></div></li>
+      <li><b>4</b><div>Saved weights<span>Tote ID, ice and water once each is saved.</span></div></li>
+      <li><b>5</b><div>History &amp; Log<span>The last records. Check yours before the tote moves on.</span></div></li>
+      <li><b>6</b><div>Settings<span>Supervisor only. See <a href="#settings">Targets &amp; settings</a>.</span></div></li>
+    </ul>
+    <figure><div class="shot"><img src="img/scr-inbound.jpg" width="432" height="612" alt="Inbound station screen at idle">
+      <span class="pin" style="left:6%;top:6%">1</span><span class="pin" style="left:94%;top:31%">2</span><span class="pin" style="left:6%;top:56%">3</span><span class="pin" style="left:94%;top:68%">4</span><span class="pin" style="left:24%;top:89%">5</span><span class="pin" style="left:76%;top:89%">6</span></div>
+      <figcaption>The Inbound screen. Outbound is the same, plus <b>Fish Weight</b>.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ================= 03 CABINET ================= -->
+<section id="cabinet">
+  <h2><span class="n">03</span>The cabinet</h2>
+  <p>Both stations have the same stainless cabinet with the scale display on top. Outbound adds two buttons for the rollers. Tap a number to find it.</p>
+  <h3 id="cabinet-controls">Buttons and lamps</h3>
+  <div class="split" style="grid-template-columns:minmax(0,1fr) minmax(0,360px)">
+    <ul class="legend" id="cabKeys">
+      <li data-k="1"><b>1</b><div>Weighing indicator (Z601)<span>Live weight. The station reads it directly; don't press its keys.</span></div></li>
+      <li data-k="2"><b>2</b><div>OFF / ON<span>Station power. Leave it ON during the shift.</span></div></li>
+      <li data-k="3"><b>3</b><div>Need ID lamp<span>What the machine is doing. See <a href="#lights">The lights</a>.</span></div></li>
+      <li data-k="4"><b>4</b><div>Ready lamp<span>The QR camera is connected.</span></div></li>
+      <li data-k="5"><b>5</b><div>Door lock<span>Electrical panel. Maintenance only.</span></div></li>
+      <li data-k="6"><b>6</b><div>Release <small>· Outbound</small><span>Lets the finished tote leave the station.</span></div></li>
+      <li data-k="7"><b>7</b><div>CV START | STOP <small>· Outbound</small><span>Runs or stops the roller conveyor.</span></div></li>
+      <li data-k="8"><b>8</b><div><span class="btn b-stop">Stop</span><span>Cancels the cycle. Always works.</span></div></li>
+      <li data-k="9"><b>9</b><div><span class="btn b-start">Start</span><span>Starts a cycle. While ice or water flows it pauses; press again to resume.</span></div></li>
+    </ul>
+    <figure><div class="shot" id="cabPins"><img src="img/cab-outbound.jpg" width="900" height="1125" alt="Drawing of the Outbound cabinet with its controls numbered">
+      <button class="pin" type="button" data-k="1" style="left:50%;top:13%" aria-label="1: Weighing indicator">1</button><button class="pin" type="button" data-k="2" style="left:26%;top:42%" aria-label="2: OFF / ON">2</button><button class="pin" type="button" data-k="3" style="left:58%;top:42%" aria-label="3: Need ID lamp">3</button><button class="pin" type="button" data-k="4" style="left:72%;top:42%" aria-label="4: Ready lamp">4</button><button class="pin" type="button" data-k="5" style="left:79%;top:62%" aria-label="5: Door lock">5</button><button class="pin" type="button" data-k="6" style="left:27%;top:80%" aria-label="6: Release">6</button><button class="pin" type="button" data-k="7" style="left:42%;top:80%" aria-label="7: CV START STOP">7</button><button class="pin" type="button" data-k="8" style="left:57%;top:80%" aria-label="8: Stop">8</button><button class="pin" type="button" data-k="9" style="left:71%;top:80%" aria-label="9: Start">9</button></div>
+      <figcaption>Outbound cabinet. Inbound is the same without 6 and 7.</figcaption></figure>
+  </div>
+  <h3 id="cabinet-floor">On the floor</h3>
+  <div class="three">
+    <figure><div class="shot"><img src="img/real-cab-inbound.jpg" width="750" height="1000" loading="lazy" decoding="async" alt="Photo of the Inbound cabinet"></div><figcaption>Inbound.</figcaption></figure>
+    <figure><div class="shot"><img src="img/real-cab-outbound.jpg" width="750" height="1000" loading="lazy" decoding="async" alt="Photo of the Outbound cabinet"></div><figcaption>Outbound, with Release and CV START | STOP.</figcaption></figure>
+    <figure><div class="shot"><img src="img/real-cab-manual.jpg" width="750" height="1000" loading="lazy" decoding="async" alt="Photo of the small manual control box"></div><figcaption>Manual box. Leave it in <b>Auto</b>; see <a href="#manual">Manual mode</a>.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ================= 04 LIGHTS ================= -->
+<section id="lights">
+  <h2><span class="n">04</span>The lights</h2>
+  <p>Two green lamps. <b>Need ID</b> tells you what the machine is doing. <b>Ready</b> tells you the QR camera is there. Read the lamp first, then the screen for the exact step.</p>
+  <h3 id="lights-try">Try each pattern</h3>
+  <p>Pick a pattern. The cabinet blinks it with the station's real timing, and the card says what to do.</p>
+  <div class="lamplab">
+    <div class="left">
+      <div class="cab" aria-hidden="true">
+        <div class="cell"><span class="lab">Need ID</span><div class="lamp" id="LL1"></div></div>
+        <div class="cell"><span class="lab">Ready</span><div class="lamp" id="LL2"></div></div>
+        <div class="cell"><span class="lab">Stop</span><div class="push r"></div></div>
+        <div class="cell"><span class="lab">Start</span><div class="push g"></div></div>
+      </div>
+      <div class="meaning" id="meaning" aria-live="polite"></div>
+    </div>
+    <div class="pats">
+      <div><h5>Need ID · what the machine is doing</h5><div class="patgrid" role="radiogroup" aria-label="Need ID patterns" id="pats1"></div></div>
+      <div><h5>Ready · the QR camera</h5><div class="patgrid" role="radiogroup" aria-label="Ready patterns" id="pats2"></div></div>
+    </div>
+  </div>
+  <h3 id="lights-all">All patterns at a glance</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Lamp</th><th>Pattern</th><th>Means</th><th>You</th></tr></thead>
+    <tbody>
+      <tr><td>Need ID</td><td><span class="lampcell"><i></i>Off</span></td><td>Idle, ready</td><td>Place the tote, press START.</td></tr>
+      <tr><td>Need ID</td><td><span class="lampcell"><i class="lit"></i>Fast blink</span></td><td>Ice or water flowing</td><td>Keep the tote still.</td></tr>
+      <tr><td>Need ID</td><td><span class="lampcell"><i class="lit"></i>Medium blink</span></td><td>Settling, 8 s</td><td>Hands off.</td></tr>
+      <tr><td>Need ID</td><td><span class="lampcell"><i class="lit"></i>Slow blink</span></td><td>Waiting for the QR</td><td>Label facing the camera.</td></tr>
+      <tr><td>Need ID</td><td><span class="lampcell"><i class="lit"></i>Short flash</span></td><td>Paused</td><td>START to continue.</td></tr>
+      <tr><td>Need ID</td><td><span class="lampcell"><i class="lit"></i>Solid on</span></td><td>Completed</td><td>Check History &amp; Log.</td></tr>
+      <tr><td>Need ID</td><td><span class="lampcell"><i class="lit"></i>Triple flash</span></td><td>Canceled or error</td><td>Check tote and scale.</td></tr>
+      <tr><td>Ready</td><td><span class="lampcell"><i class="lit"></i>Solid on</span></td><td>Camera connected</td><td>Nothing.</td></tr>
+      <tr><td>Ready</td><td><span class="lampcell"><i class="lit"></i>Slow blink</span></td><td>Connecting or lost</td><td>Wait a minute.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================= 05 CYCLE ================= -->
+<section id="cycle">
+  <h2><span class="n">05</span>How a cycle runs</h2>
+  <p>Both stations run the same program. Inbound pours <b>ice first</b>; Outbound pours <b>water first</b>. After each material the station waits 8 seconds, then saves the weight.</p>
+  <h3 id="cycle-states">What the screen says</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Screen</th><th>What happens</th><th>Need ID</th><th>You</th></tr></thead>
+    <tbody>
+      <tr><td><span class="scr">IDLE</span></td><td>Waiting for a tote and START.</td><td>Off</td><td>Place the tote, press START.</td></tr>
+      <tr><td><span class="scr">DISPENSING_ICE</span></td><td>The screw turns. It stops a few kilos early on purpose.</td><td>Fast</td><td>Watch. START pauses.</td></tr>
+      <tr><td><span class="scr">SETTLING_ICE</span></td><td>8 s for the last ice to land, then the ice weight is saved.</td><td>Medium</td><td>Hands off.</td></tr>
+      <tr><td><span class="scr">DISPENSING_WATER</span></td><td>Water valve open until the target weight.</td><td>Fast</td><td>Watch. START pauses.</td></tr>
+      <tr><td><span class="scr">SETTLING_WATER</span></td><td>8 s for the water to calm, then the water weight is saved.</td><td>Medium</td><td>Hands off.</td></tr>
+      <tr><td><span class="scr">WAITING_TOTE_ID</span></td><td>Asks the camera for the QR every 3 s.</td><td>Slow</td><td>Label facing the camera.</td></tr>
+      <tr><td><span class="scr">COMPLETED</span></td><td>Record sent to the server, then back to IDLE.</td><td>Solid</td><td>Check History &amp; Log.</td></tr>
+    </tbody>
+  </table></div>
+  <h3 id="cycle-room">The ice room</h3>
+  <p>One ice bin in the middle and one screw that turns toward whichever station needs ice. Inbound on the right, Outbound on the left. Hover a station to follow it; <kbd>←</kbd> <kbd>→</kbd> switch, <kbd>Space</kbd> pauses.</p>
+  <div class="embed"><iframe id="fig" src="figure-light.html" title="Animated drawing of the Inbound and Outbound stations around the ice bin" scrolling="no"></iframe></div>
+  <h3 id="cycle-tail">Why the ice stops early</h3>
+  <div class="note info"><p>Ice is still falling down the chute when the screw stops. The station stops a few kilos before the target and learns the real amount from every cycle. Judge the ice after <span class="scr">SETTLING_ICE</span>, never during.</p></div>
+</section>
+
+<!-- ================= 06 TRAINER ================= -->
+<section id="trainer">
+  <h2><span class="n">06</span>Practise a cycle</h2>
+  <p>A working copy of the station. Place a tote, press <span class="btn b-start">Start</span> and watch the screen and the lamps. Nothing here touches the real station.</p>
+  <div class="trainer" id="tr">
+    <div class="tr-top">
+      <div class="seg" role="group" aria-label="Station"><button type="button" data-stn="in" aria-pressed="true">Inbound</button><button type="button" data-stn="out" aria-pressed="false">Outbound</button></div>
+      <div class="seg" role="group" aria-label="Speed"><button type="button" data-spd="1" aria-pressed="false">1×</button><button type="button" data-spd="2" aria-pressed="true">2×</button><button type="button" data-spd="4" aria-pressed="false">4×</button></div>
+    </div>
+    <div class="scene" aria-hidden="true">
+      <svg viewBox="0 0 420 340">
+        <defs>
+          <pattern id="icep" width="14" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="var(--ice)"/><path d="M1 3l4-2 4 2-4 2zM8 8l3-1.5 3 1.5-3 1.5z" fill="#fff" opacity=".8"/></pattern>
+          <clipPath id="toteClip"><path d="M118 150 L302 150 L292 292 L128 292 Z"/></clipPath>
+        </defs>
+        <rect x="170" y="8" width="80" height="34" rx="4" fill="var(--steel)"/>
+        <rect x="186" y="42" width="48" height="40" fill="var(--steel)" opacity=".8"/>
+        <circle cx="210" cy="25" r="11" fill="var(--paper)" stroke="var(--muted)" stroke-width="2"/>
+        <g id="auger"><path d="M210 16v18M201 25h18" stroke="var(--muted)" stroke-width="3" stroke-linecap="round"/></g>
+        <path d="M352 30 V70 H262 V92" fill="none" stroke="var(--water-deep)" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="352" cy="42" r="9" fill="var(--paper)" stroke="var(--muted)" stroke-width="2"/>
+        <path id="valve" d="M352 35v14" stroke="var(--muted)" stroke-width="3" stroke-linecap="round"/>
+        <g id="iceStream" opacity="0"><rect x="198" y="82" width="24" height="120" fill="url(#icep)"/></g>
+        <g id="waterStream" opacity="0"><rect x="258" y="92" width="8" height="120" rx="4" fill="var(--water)"/></g>
+        <g id="tote">
+          <g clip-path="url(#toteClip)">
+            <rect id="lFish" x="100" y="292" width="220" height="0" fill="var(--fish)"/>
+            <rect id="lIce" x="100" y="292" width="220" height="0" fill="url(#icep)"/>
+            <rect id="lWater" x="100" y="292" width="220" height="0" fill="var(--water)" opacity=".55"/>
+          </g>
+          <path d="M112 146 L308 146 L296 296 L124 296 Z" fill="none" stroke="#2c65c4" stroke-width="6" stroke-linejoin="round"/>
+          <g id="qr"><rect x="268" y="236" width="24" height="24" fill="#fff" stroke="#111" stroke-width="2"/><path d="M272 240h6v6h-6zM282 250h6v6h-6zM272 252h4M284 240h4v4" stroke="#111" stroke-width="2"/></g>
+        </g>
+        <rect x="96" y="298" width="228" height="12" rx="3" fill="var(--muted)"/>
+        <rect x="104" y="310" width="10" height="18" fill="var(--muted)"/><rect x="306" y="310" width="10" height="18" fill="var(--muted)"/>
+        <g><rect x="362" y="214" width="34" height="24" rx="4" fill="var(--ink)"/><circle cx="370" cy="226" r="6" fill="#7ab6ec"/><path d="M379 238v58" stroke="var(--ink)" stroke-width="4"/></g>
+        <path id="beam" d="M364 226 L292 236 L292 260 Z" fill="#6cff95" opacity="0"/>
+        <text id="noTote" x="210" y="230" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="15" fill="var(--muted)">No tote on the scale</text>
+      </svg>
+    </div>
+    <div class="screen" aria-live="polite">
+      <div class="sh"><span id="scrTitle">Tote Inbound</span><small>station screen</small></div>
+      <div class="conn"><span><i></i>Server</span><span><i></i>Machine</span><span><i id="camDot"></i>Camera</span></div>
+      <div class="bd">
+        <div class="st-line"><span class="st-label">Current status</span><span class="st-w" id="scrW">0.0 kg</span></div>
+        <div class="st-name" id="scrState">IDLE — READY</div>
+        <div class="fields">
+          <div><small>Tote ID</small><b id="fId">--</b></div>
+          <div><small id="fFishL">Tote weight</small><b id="fFish">-- kg</b></div>
+          <div><small>Ice dispensed</small><b id="fIce">-- kg</b></div>
+          <div><small>Water dispensed</small><b id="fWater">-- kg</b></div>
+        </div>
+        <div class="prog"><i id="prog"></i></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="cab">
+        <div class="cell"><span class="lab">Need ID</span><div class="lamp" id="L1"></div></div>
+        <div class="cell"><span class="lab">Ready</span><div class="lamp" id="L2"></div></div>
+        <div class="cell"><span class="lab">Stop</span><button class="push r" type="button" id="bStop" aria-label="Stop"></button></div>
+        <div class="cell"><span class="lab">Start</span><button class="push g" type="button" id="bStart" aria-label="Start"></button></div>
+      </div>
+      <div>
+        <div class="tg-row">
+          <button class="tg primary" type="button" id="tTote">Place empty tote</button>
+          <button class="tg" type="button" id="tLabel" aria-pressed="true"><span class="sw"></span>Label facing camera</button>
+          <button class="tg" type="button" id="tCam" aria-pressed="true"><span class="sw"></span>Camera connected</button>
+        </div>
+        <ol class="log" id="log" aria-label="What just happened"></ol>
+      </div>
+    </div>
+    <div class="tr-foot">Same order, early ice stop and 8 s settling as the station firmware. Example targets: Inbound 40 kg ice and 102 kg water; Outbound 65 kg water and 25 kg ice.</div>
+  </div>
+  <h3 id="trainer-try">Things to try</h3>
+  <ul class="tries">
+    <li>Press <span class="btn b-start">Start</span> while ice pours: it <b>pauses</b>. Press again to resume.</li>
+    <li>Press <span class="btn b-start">Start</span> while it settles: nothing happens, on purpose.</li>
+    <li>Turn the label away at <span class="scr">WAITING_TOTE_ID</span>: the camera answers <span class="scr">NO_QR</span>.</li>
+    <li>Disconnect the camera: the Ready lamp starts blinking.</li>
+    <li>Press <span class="btn b-stop">Stop</span> mid-cycle: triple flash, nothing saved.</li>
+    <li>Switch to Outbound: water comes first, and the fish weight appears at the end.</li>
+  </ul>
+</section>
+
+<!-- ================= 07 INBOUND ================= -->
+<section id="inbound">
+  <h2><span class="n">07</span>Inbound: fill</h2>
+  <p>An empty, clean tote comes in. It leaves with ice and water as <span class="pill" style="--c:var(--s-in)">inbound-ready</span>, and its trip record is created.</p>
+  <img class="wide-img" src="img/photo-inbound.jpg" width="1400" height="776" loading="lazy" decoding="async" alt="Operator rolling an empty blue tote toward the Inbound station">
+  <h3 id="inbound-steps">Step by step</h3>
+  <ol class="steps">
+    <li><div><b class="t">Roll the empty tote onto the scale</b><span class="d">Centered under the spout, label facing the camera. Wait for a steady weight over 5 kg.</span><span class="see"><span class="scr">IDLE — READY</span></span></div></li>
+    <li><div><b class="t">Press <span class="btn b-start">Start</span> once</b><span class="d">The tote's own weight is saved and the scale is zeroed. Ice starts.</span><span class="see"><span class="scr">DISPENSING_ICE</span></span></div></li>
+    <li><div><b class="t">Let the ice settle</b><span class="d">The screw stops a few kilos early; the rest lands within 8 seconds.</span><span class="see"><span class="scr">SETTLING_ICE</span></span></div></li>
+    <li><div><b class="t">Water fills, then settles</b><span class="d">The scale is zeroed again, so the water is weighed on its own.</span><span class="see"><span class="scr">DISPENSING_WATER</span><span class="arr">→</span><span class="scr">SETTLING_WATER</span></span></div></li>
+    <li><div><b class="t">The camera reads the QR</b><span class="d">Nothing to press. If it waits, turn the tote so the label faces the camera.</span><span class="see"><span class="scr">WAITING_TOTE_ID</span></span></div></li>
+    <li><div><b class="t">Check, then roll it out</b><span class="d">The record appears in <i>History &amp; Log</i>.</span><span class="see"><span class="scr">COMPLETED</span><span class="arr">→</span><span class="scr">IDLE</span></span></div></li>
+  </ol>
+  <h3 id="inbound-dd">Do and don't</h3>
+  <div class="dd">
+    <div class="y"><h4>Do</h4><ul><li>Start with an empty, clean tote.</li><li>Keep the label facing the camera.</li><li>Wait for <span class="scr">COMPLETED</span> before moving it.</li></ul></div>
+    <div class="x"><h4>Don't</h4><ul><li>Touch the tote while it settles.</li><li>Fill a tote by hand and send it on: it has no record.</li><li>Leave a tote at the station without running its cycle.</li></ul></div>
+  </div>
+</section>
+
+<!-- ================= 08 LINK ================= -->
+<section id="link">
+  <h2><span class="n">08</span>Link to a line</h2>
+  <p>Before the fish goes in, tell the system which product line the tote is for. That gives it a destination the forklift will follow: <span class="pill" style="--c:var(--s-link)">product-linked</span>.</p>
+  <h3 id="link-steps">Step by step</h3>
+  <div class="split">
+    <ol class="steps">
+      <li><div><b class="t">Open <i>Link Tote → Line</i></b><span class="d">On the phone or tablet: <code>10.20.30.100:3000/link-tote-line.html</code></span></div></li>
+      <li><div><b class="t">Pick the line</b><span class="d">Scan the line's QR or choose it from the list. It shows the product and the destination: F1, F2A, F2B or F2C.</span></div></li>
+      <li><div><b class="t">Scan the tote</b><span class="d">Tap <i>Tap to scan Tote QR</i>, or type the ID and press <i>Link</i>.</span></div></li>
+      <li><div><b class="t">Check <i>Recent links</i></b><span class="d">The tote is listed with its line. It is ready for Outbound.</span></div></li>
+    </ol>
+    <figure><div class="shot"><img src="img/scr-link-tote-line.jpg" width="432" height="752" loading="lazy" decoding="async" alt="Link Tote to Line page"></div><figcaption>Line first, then tote.</figcaption></figure>
+  </div>
+  <div class="note warn"><p>Don't guess the line. The forklift drives the tote to whatever destination you link here. Not sure? Ask the supervisor.</p></div>
+  <div class="note tip"><p>A tote can be linked to more than one line if the product is split. Every link needs a destination, or Outbound refuses the tote.</p></div>
+</section>
+
+<!-- ================= 09 OUTBOUND ================= -->
+<section id="outbound">
+  <h2><span class="n">09</span>Outbound: top up</h2>
+  <p>The tote now holds fish. Outbound weighs it, adds <b>water first, then ice</b>, works out the fish weight and marks it <span class="pill" style="--c:var(--s-out)">outbound-ready</span>.</p>
+  <img class="wide-img" src="img/photo-outbound.jpg" width="1400" height="785" loading="lazy" decoding="async" alt="Operator pressing START on the Outbound cabinet with a tote of fish on the scale">
+  <h3 id="outbound-steps">Step by step</h3>
+  <div class="split">
+    <ol class="steps">
+      <li><div><b class="t">Check the tote is linked</b><span class="d">Inbound done and linked to a line with a destination, or the station refuses its QR.</span></div></li>
+      <li><div><b class="t">Roll it onto the scale</b><span class="d">All fish inside, nothing over the edge, label facing the camera.</span><span class="see"><span class="scr">IDLE — READY</span></span></div></li>
+      <li><div><b class="t">Press <span class="btn b-start">Start</span> once</b><span class="d">Water first, then 8 s to settle.</span><span class="see"><span class="scr">DISPENSING_WATER</span><span class="arr">→</span><span class="scr">SETTLING_WATER</span></span></div></li>
+      <li><div><b class="t">Then ice, then settle</b><span class="d">Same early stop as Inbound.</span><span class="see"><span class="scr">DISPENSING_ICE</span><span class="arr">→</span><span class="scr">SETTLING_ICE</span></span></div></li>
+      <li><div><b class="t">The camera reads the QR</b><span class="d">The server checks the tote and the fish weight appears.</span><span class="see"><span class="scr">WAITING_TOTE_ID</span></span></div></li>
+      <li><div><b class="t">Check, release, send it to the door</b><span class="d">Press <i>Release</i>, then run the conveyor.</span><span class="see"><span class="scr">COMPLETED</span><span class="arr">→</span><span class="scr">IDLE</span></span></div></li>
+    </ol>
+    <figure><div class="shot"><img src="img/scr-outbound.jpg" width="432" height="669" loading="lazy" decoding="async" alt="Outbound station screen at idle"></div><figcaption>Same screen as Inbound, plus <b>Fish Weight</b>.</figcaption></figure>
+  </div>
+  <h3 id="outbound-fish">How fish weight is worked out</h3>
+  <div class="note info"><p>Total on the scale − empty tote − Inbound ice and water − Outbound ice and water. A wrong Inbound record means a wrong fish weight.</p></div>
+  <h3 id="outbound-manual">Manual capture: ice and water added by hand</h3>
+  <p>When the ice and water went in <b>by hand</b> instead of with the machine, write them on the Outbound screen so the tote still has its record. The tote becomes <span class="pill" style="--c:var(--s-out)">outbound-ready</span>, the same as after a machine cycle.</p>
+  <div class="split">
+    <ol class="steps">
+      <li><div><b class="t">Press <i>Manual capture</i></b><span class="d">On the Outbound screen, below the status card.</span></div></li>
+      <li><div><b class="t">Type the tote number</b><span class="d"><code>14</code>, <code>t14</code> or <code>T014</code> all work. Wait for the line under the box: <b>green</b> shows the tote, its line and destination; <b>red</b> says why it can't be saved.</span></div></li>
+      <li><div><b class="t">Type the ice and the water you added</b><span class="d">In kilos, whole numbers only. <code>0</code> is allowed.</span></div></li>
+      <li><div><b class="t">Press <i>Save capture</i></b><span class="d">You see <span class="scr">Saved: T014 · ice 30 kg · water 20 kg.</span> The tote shows in <i>History &amp; Log</i> with a <b>manual</b> tag.</span></div></li>
+    </ol>
+    <figure><div class="shot"><img src="img/scr-manual-capture.jpg" width="780" height="868" loading="lazy" decoding="async" alt="Manual capture form on the Outbound screen with tote T001, 30 kg of ice and 20 kg of water"></div><figcaption>Green line: the tote is linked and can be saved.</figcaption></figure>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Red message under the tote</th><th>Do</th></tr></thead>
+    <tbody>
+      <tr><td><i>has no open cycle. Was it filled at the inbound?</i></td><td>Check the number on the label. If it is right, the tote has no Inbound record: call the supervisor.</td></tr>
+      <tr><td><i>Not linked to a line yet. Link it first.</i></td><td><a href="#link">Link it to a line</a>, then capture.</td></tr>
+      <tr><td><i>Its line has no destination. Set one first.</i></td><td>Ask the supervisor to set the destination.</td></tr>
+      <tr><td><i>It already left the outbound station.</i></td><td>Don't capture again. Call the supervisor if it is wrong.</td></tr>
+      <tr><td><i>Already has ice … and water …; saving replaces them.</i></td><td>Save only if you really want to replace those numbers.</td></tr>
+      <tr><td><i>Use whole kilos, 0 or more.</i></td><td>Remove decimals or the minus sign.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note rule"><p>Manual capture saves no fish weight, only the ice and water you typed. Use it only when the tote really was topped up by hand; if the machine can run the cycle, run the cycle.</p></div>
+  <h3 id="outbound-dd">Do and don't</h3>
+  <div class="dd">
+    <div class="y"><h4>Do</h4><ul><li>Link the tote before it gets here.</li><li>Keep all fish inside the tote.</li><li>Check the fish weight looks right.</li></ul></div>
+    <div class="x"><h4>Don't</h4><ul><li>Dispatch an impossible weight: negative, zero with fish inside, or far too high. Call the supervisor.</li><li>Release before <span class="scr">COMPLETED</span>.</li><li>Use Manual capture for a tote the machine already topped up.</li></ul></div>
+  </div>
+</section>
+
+<!-- ================= 10 PAUSE ================= -->
+<section id="pause">
+  <h2><span class="n">10</span>Pause, resume, stop</h2>
+  <p><span class="btn b-start">Start</span> pauses only while ice or water is flowing. <span class="btn b-stop">Stop</span> always cancels, and a canceled cycle saves nothing.</p>
+  <h3 id="pause-table">What START and STOP do</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Screen</th><th>Start</th><th>Stop</th></tr></thead>
+    <tbody>
+      <tr><td><span class="scr">IDLE</span></td><td>Starts a cycle (tote over 5 kg)</td><td>Nothing</td></tr>
+      <tr><td><span class="scr">DISPENSING_ICE</span> <span class="scr">DISPENSING_WATER</span></td><td>Pauses</td><td>Cancels</td></tr>
+      <tr><td><span class="scr">PAUSED</span></td><td>Resumes the same material</td><td>Cancels</td></tr>
+      <tr><td><span class="scr">SETTLING_…</span> <span class="scr">WAITING_TOTE_ID</span></td><td>Nothing</td><td>Cancels</td></tr>
+    </tbody>
+  </table></div>
+  <h3 id="pause-example">Example: the tote moves while water flows</h3>
+  <ol class="steps">
+    <li><div><b class="t">Press <span class="btn b-start">Start</span></b><span class="d">Water stops; Need ID gives a short flash.</span><span class="see"><span class="scr">PAUSED</span></span></div></li>
+    <li><div><b class="t">Straighten the tote</b><span class="d">Don't lift it off the scale.</span></div></li>
+    <li><div><b class="t">Press <span class="btn b-start">Start</span> again</b><span class="d">Water continues where it stopped.</span><span class="see"><span class="scr">DISPENSING_WATER</span></span></div></li>
+  </ol>
+  <div class="note warn"><p>Don't send a canceled tote on as if it were filled. Run the cycle again or call the supervisor.</p></div>
+</section>
+
+<!-- ================= 11 DOOR ================= -->
+<section id="door">
+  <h2><span class="n">11</span>Door &amp; forklift</h2>
+  <p>A camera at the exit door reads the tote. When the forklift lifts it, the forklift screen shows where to take it, and the tote becomes <span class="pill" style="--c:var(--s-transit)">in-transit</span>.</p>
+  <h3 id="door-steps">Step by step</h3>
+  <ol class="steps">
+    <li><div><b class="t">The tote passes the door camera</b><span class="d">It reads the QR and looks up the line and destination.</span></div></li>
+    <li><div><b class="t">Keep the door open</b><span class="d">The door unit only talks to forklifts while the door is open.</span></div></li>
+    <li><div><b class="t">Lift the tote</b><span class="d">The fork sensor feels the load and the forklift calls the door by radio.</span><span class="see"><span class="scr">SEARCHING DOOR</span><span class="arr">→</span><span class="scr">WAITING DESTINATION</span></span></div></li>
+    <li><div><b class="t">Drive to the destination shown</b><span class="d">Big letters on the forklift screen, for example <b>F2B</b>, with the tote ID.</span><span class="see"><span class="scr">DESTINATION F2B</span></span></div></li>
+  </ol>
+  <h3 id="door-screen">Forklift messages</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Forklift screen</th><th>Means</th><th>Do</th></tr></thead>
+    <tbody>
+      <tr><td><span class="scr">Waiting for tote</span></td><td>Forks empty.</td><td>Pick up a tote at the door.</td></tr>
+      <tr><td><span class="scr">SEARCHING DOOR</span></td><td>Loaded, looking for the door.</td><td>Stay near the open door a few seconds.</td></tr>
+      <tr><td><span class="scr">Door not responding</span></td><td>No door answered.</td><td>Check the door is open. Lower, then lift again.</td></tr>
+      <tr><td><span class="scr">Tote not scanned</span></td><td>The door camera never read this tote.</td><td>Back to the door, label toward the camera.</td></tr>
+      <tr><td><span class="scr">Tote has no line</span></td><td>Not linked to a line.</td><td>Don't guess. Return it and <a href="#link">link it</a>.</td></tr>
+      <tr><td><span class="scr">Error backend</span></td><td>The server didn't answer.</td><td>Wait and retry. Call IT if it repeats.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note tip"><p>Let the tote pass the door camera before you lift it. A tote picked up too early gets no destination.</p></div>
+</section>
+
+<!-- ================= 12 RECEIVE ================= -->
+<section id="receive">
+  <h2><span class="n">12</span>Receive &amp; offload</h2>
+  <p>Two scans at packing close the trip. Until both are done, the tote can't start again.</p>
+  <div class="two">
+    <div style="display:grid;gap:12px;align-content:start">
+      <h3 id="receive-scan">Receive at the line</h3>
+      <figure><div class="shot"><img src="img/scr-receiver.jpg" width="432" height="428" loading="lazy" decoding="async" alt="Receiver Station page"></div>
+        <figcaption>When the tote arrives, scan it on <code>/receiver.html</code>. Only <span class="pill" style="--c:var(--s-transit)">in-transit</span> totes are accepted. It becomes <span class="pill" style="--c:var(--s-recv)">received-for-packing</span>.</figcaption></figure>
+    </div>
+    <div style="display:grid;gap:12px;align-content:start">
+      <h3 id="receive-offload">Offload to cleaning</h3>
+      <figure><div class="shot"><img src="img/scr-offloaded.jpg" width="432" height="438" loading="lazy" decoding="async" alt="Offload Station page"></div>
+        <figcaption>Once the fish is out, scan it on <code>/offloaded.html</code>. It becomes <span class="pill" style="--c:var(--s-clean)">offloaded-to-clean</span> and its QR is free again.</figcaption></figure>
+    </div>
+  </div>
+  <div class="note warn"><p>Don't offload a tote that still has fish in it. <span class="pill" style="--c:var(--s-clean)">offloaded-to-clean</span> is a fact about the tote, not a reset button.</p></div>
+</section>
+
+<!-- ================= 13 APP ================= -->
+<section id="app">
+  <h2><span class="n">13</span>Watch it in the app</h2>
+  <p>The Production Monitor shows every tote and line live at <code>10.20.30.100:3000/app</code>. Station pages need no login; the app does.</p>
+  <h3 id="app-dash">Dashboard</h3>
+  <figure><div class="shot"><img src="img/app-dashboard.jpg" width="1448" height="1110" loading="lazy" decoding="async" alt="Production overview dashboard"></div><figcaption>Fish processed today, totes, lines running, throughput per line and totes per status.</figcaption></figure>
+  <h3 id="app-totes">Active totes and viewer</h3>
+  <div class="split" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)">
+    <figure><div class="shot"><img src="img/app-totes.jpg" width="1448" height="900" loading="lazy" decoding="async" alt="Active totes table"></div><figcaption><b>Active Totes.</b> Every trip with its weights and status. Export from here. <b>Manage</b> on a row links the tote, moves it to its next status, or, for managers, <a href="#override">fixes its status</a>.</figcaption></figure>
+    <figure><div class="shot"><img src="img/scr-viewer.jpg" width="432" height="326" loading="lazy" decoding="async" alt="Tote viewer page"></div><figcaption><b>Tote Viewer</b> (<code>/viewer.html</code>). Scan any tote to see its trip.</figcaption></figure>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Tag next to <i>Ice Out</i></th><th>Where the Outbound ice and water came from</th></tr></thead>
+    <tbody>
+      <tr><td>no tag</td><td>The Outbound station weighed them.</td></tr>
+      <tr><td><b>manual</b></td><td>Typed on the Outbound screen with <a href="#outbound-manual">Manual capture</a>.</td></tr>
+      <tr><td><b>edited</b></td><td>Changed afterwards from the app.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================= 14 PROBLEMS ================= -->
+<section id="problems">
+  <h2><span class="n">14</span>Problems</h2>
+  <p>Start from what you see. Fix the cause; never work around a check. Use the search on the left to jump straight to a symptom.</p>
+  <h3 id="problems-lamp">Lamps and screen</h3>
+  <div class="probs">
+    <article class="prob"><h4>START does nothing</h4><dl><dt>Why</dt><dd>Not <span class="scr">IDLE</span>, or the tote reads 5 kg or less. While settling or waiting for the QR, START is ignored on purpose.</dd><dt>Do</dt><dd>Read the screen. Settling: wait. Waiting for QR: show the label.</dd><dt>Call</dt><dd>IDLE, right weight, still nothing.</dd></dl></article>
+    <article class="prob"><h4>Stuck on <span class="scr">WAITING_TOTE_ID</span></h4><dl><dt>Why</dt><dd>The camera can't see the label, or the Ready lamp is blinking.</dd><dt>Do</dt><dd>Turn the tote, wipe label and lens. Last resort: type the ID on the screen.</dd><dt>Call</dt><dd>Label unreadable, or Ready blinks over a minute.</dd></dl></article>
+    <article class="prob"><h4>Need ID gives a triple flash</h4><dl><dt>Why</dt><dd>STOP was pressed, or the controller found an error.</dd><dt>Do</dt><dd>Check auger and water are off. Look at tote and scale before restarting.</dd><dt>Call</dt><dd>You don't know why, or it repeats.</dd></dl></article>
+    <article class="prob"><h4>Red dot: Server or Machine</h4><dl><dt>Why</dt><dd>The page or the cabinet lost the network.</dd><dt>Do</dt><dd>Wait 30 s; it reconnects by itself. Don't start a new tote meanwhile.</dd><dt>Call</dt><dd>Still red, or other stations are red too.</dd></dl></article>
+    <article class="prob"><h4>Ready lamp keeps blinking</h4><dl><dt>Why</dt><dd>The station lost its QR camera, or the camera box was just restarted or swapped.</dd><dt>Do</dt><dd>Wait a minute: the station finds its camera again by itself. Check the camera box has power.</dd><dt>Call</dt><dd>Still blinking after two minutes.</dd></dl></article>
+  </div>
+  <h3 id="problems-weight">Weight, ice and water</h3>
+  <div class="probs">
+    <article class="prob"><h4>Ice stops before the target</h4><dl><dt>Why</dt><dd>Usually normal: ice is still falling when the screw stops.</dd><dt>Do</dt><dd>Judge the weight after <span class="scr">SETTLING_ICE</span>.</dd><dt>Call</dt><dd>Final ice is far off target again and again.</dd></dl></article>
+    <article class="prob"><h4>No water comes out</h4><dl><dt>Why</dt><dd>Supply closed or no pressure.</dd><dt>Do</dt><dd>Press STOP. Check the valve and the pressure gauge.</dd><dt>Call</dt><dd>Supply fine, valve still closed.</dd></dl></article>
+    <article class="prob"><h4>Weight blank, jumping or wrong</h4><dl><dt>Why</dt><dd>Something touches the tote, or the scale lost contact.</dd><dt>Do</dt><dd>STOP. Center the tote; free it from rollers, hose and frame.</dd><dt>Call</dt><dd>The empty scale doesn't read about 0 kg.</dd></dl></article>
+  </div>
+  <h3 id="problems-record">Records and IDs</h3>
+  <div class="probs">
+    <article class="prob"><h4>The screen shows the wrong Tote ID</h4><dl><dt>Why</dt><dd>Another tote's label was in view of the camera.</dd><dt>Do</dt><dd>Don't send it on. Write down the real ID and the one on screen.</dd><dt>Call</dt><dd>Always. The supervisor fixes the record.</dd></dl></article>
+    <article class="prob"><h4>Inbound says "already active"</h4><dl><dt>Why</dt><dd>The tote's last trip never reached <span class="pill" style="--c:var(--s-clean)">offloaded-to-clean</span>.</dd><dt>Do</dt><dd>Find it in the Viewer and finish the missing scan, if it really happened.</dd><dt>Call</dt><dd>The tote is empty but the record says otherwise.</dd></dl></article>
+    <article class="prob"><h4>Outbound refuses a tote</h4><dl><dt>Why</dt><dd>No Inbound, no line linked, or no destination.</dd><dt>Do</dt><dd><a href="#link">Link it</a> and try again.</dd><dt>Call</dt><dd>Everything looks right and it's still refused.</dd></dl></article>
+    <article class="prob"><h4>Manual capture shows a red line</h4><dl><dt>Why</dt><dd>The tote has no Inbound record, no line or destination, or it already left Outbound.</dd><dt>Do</dt><dd>Read the message and follow the <a href="#outbound-manual">table</a>. Don't save until the line is green.</dd><dt>Call</dt><dd>The tote is linked and still refused.</dd></dl></article>
+    <article class="prob"><h4>A tote is at the wrong stage</h4><dl><dt>Why</dt><dd>A station or camera missed it, for example the door camera didn't read the label.</dd><dt>Do</dt><dd>Don't scan it somewhere it isn't. Tell the supervisor where the tote really is.</dd><dt>Call</dt><dd>Always. A manager <a href="#override">fixes its status</a>.</dd></dl></article>
+    <article class="prob"><h4>The cycle finished but the record isn't in the app</h4><dl><dt>Why</dt><dd>The network dropped. The station keeps up to 24 records and sends them when it reconnects.</dd><dt>Do</dt><dd>Wait a minute and refresh. Keep working; the station keeps them even through a power cut.</dd><dt>Call</dt><dd>Still missing after the dots are green again.</dd></dl></article>
+  </div>
+  <h3 id="problems-forklift">Forklift</h3>
+  <div class="probs">
+    <article class="prob"><h4>Forklift gets no destination</h4><dl><dt>Why</dt><dd>Tote not scanned, no line, or door closed.</dd><dt>Do</dt><dd>Back to the door, label toward the camera, door open. See <a href="#door-screen">Forklift messages</a>.</dd><dt>Call</dt><dd>Several forklifts get no answer.</dd></dl></article>
+  </div>
+</section>
+
+<!-- ================= 15 DO & DON'T ================= -->
+<section id="dodont">
+  <h2><span class="n">15</span>Do &amp; don't</h2>
+  <p>These rules protect the weights, the machine and the record.</p>
+  <h3 id="dodont-rules">The rules</h3>
+  <div class="dd">
+    <div class="y"><h4>Do</h4><ul>
+      <li>Read the screen before pressing a button.</li>
+      <li>Keep the tote still during both settling pauses.</li>
+      <li>Keep the QR label clean and facing the camera.</li>
+      <li>Link the tote before it reaches Outbound.</li>
+      <li>Check <i>History &amp; Log</i> before the tote moves on.</li>
+      <li>Stop and ask when the tote and the record don't match.</li>
+    </ul></div>
+    <div class="x"><h4>Don't</h4><ul>
+      <li>Judge the ice by eye or by time.</li>
+      <li>Press START again and again while it waits for the QR.</li>
+      <li>Put two totes in front of one camera.</li>
+      <li>Skip the receive or the offload scan.</li>
+      <li>Use offload as a reset.</li>
+      <li>Continue after an impossible weight.</li>
+    </ul></div>
+  </div>
+  <h3 id="dodont-examples">Real examples</h3>
+  <div class="ex">
+    <article style="--c:var(--ok)"><span class="v">Right</span><h4>Tote T001, 3 Nov</h4><p>Inbound 43 kg ice and 106 kg water, linked to Hybrid → F2B, 210 kg of fish at Outbound, driven to F2B, received and offloaded. Every step on the record.</p></article>
+    <article style="--c:var(--signal)"><span class="v">Wrong</span><h4>A tote filled by hand, 17 Nov</h4><p>The camera read its QR but its cycle never ran. Twenty minutes later the next tote got the old tote's ID. The Outbound camera now hands over only a label it can see right now. Still: never leave a hand-filled tote at the station.</p></article>
+    <article style="--c:var(--signal)"><span class="v">Wrong</span><h4>Lifted before the door read it</h4><p>The forklift shows <span class="scr">Tote not scanned</span> and has no destination. Let the tote pass the door camera first.</p></article>
+    <article style="--c:var(--signal)"><span class="v">Wrong</span><h4>Offload scanned too early</h4><p>The tote looks finished while it's still full on the floor, and its next trip can start on the wrong record. Offload only when it's empty.</p></article>
+  </div>
+</section>
+
+<!-- ================= 16 CHEAT ================= -->
+<section id="cheat">
+  <h2><span class="n">16</span>Cheat sheet</h2>
+  <p>Print from the browser menu and stick one card next to each station. Each card prints on its own page.</p>
+  <div class="sheets">
+    <div class="sheet"><header><b>Inbound</b><span class="pill" style="--c:var(--s-in)">inbound-ready</span></header><ol><li>Two green dots, Ready lamp on.</li><li>Empty tote centered, label to camera.</li><li><b>START</b> once.</li><li>Ice → settle → water → settle. Hands off.</li><li>Camera reads the QR.</li><li><b>COMPLETED</b> → roll out.</li></ol><div class="stopcall"><b>Stop and call</b> if the Tote ID is wrong, the weight jumps, or Need ID triple-flashes.</div></div>
+    <div class="sheet"><header><b>Outbound</b><span class="pill" style="--c:var(--s-out)">outbound-ready</span></header><ol><li>Tote linked to a line.</li><li>Loaded tote centered, label to camera.</li><li><b>START</b> once.</li><li>Water → settle → ice → settle. Hands off.</li><li>Camera reads QR, fish weight shows.</li><li><b>COMPLETED</b> → Release → conveyor.</li><li>Filled by hand? <b>Manual capture</b> on the screen.</li></ol><div class="stopcall"><b>Stop and call</b> if the fish weight is impossible or the tote is refused twice.</div></div>
+    <div class="sheet"><header><b>Packing</b><span class="pill" style="--c:var(--s-clean)">offloaded-to-clean</span></header><ol><li>Tote arrives → scan on <b>Receiver</b>.</li><li>Unload the fish.</li><li>Empty tote → scan on <b>Offload</b>.</li><li>Send it to cleaning.</li></ol><div class="stopcall"><b>Never</b> offload a tote that still has fish in it.</div></div>
+  </div>
+</section>
+
+<div class="supbanner">
+  <h2>Supervisor only</h2>
+  <p>Targets, manual mode, cameras, status fixes and accounts change how the stations run. Operators don't need these sections.</p>
+</div>
+
+<!-- ================= 17 SETTINGS ================= -->
+<section id="settings" class="sup-sec">
+  <h2><span class="n">17</span>Targets &amp; settings <span class="who sup">Supervisor</span></h2>
+  <p>Ice and water are dosed by weight. Targets live in each station and survive a power cut.</p>
+  <h3 id="settings-change">Change a target</h3>
+  <ol class="steps">
+    <li><div><b class="t">Open <i>Settings</i> on the station screen</b><span class="d">Next to <i>History &amp; Log</i>.</span></div></li>
+    <li><div><b class="t">Load the current values</b><span class="d"><i>Load from ESP32</i> shows what the station uses now.</span></div></li>
+    <li><div><b class="t">Change and save</b><span class="d"><i>Target Ice</i>, <i>Target Water</i>, <i>Min start</i> (5 kg by default). A green message confirms the save.</span></div></li>
+  </ol>
+  <div class="tbl"><table><thead><tr><th>Typical, Nov 2026</th><th>Ice</th><th>Water</th></tr></thead><tbody><tr><td>Inbound</td><td>about 40 kg</td><td>about 102 kg</td></tr><tr><td>Outbound</td><td>about 25 kg</td><td>about 65 kg</td></tr></tbody></table></div>
+  <div class="note rule"><p>Keep a change log: station, old value, new value, reason. Never change targets during a cycle.</p></div>
+  <h3 id="settings-tail">The learned ice tail</h3>
+  <div class="note info"><p>The screw stops at target − tail. The tail starts at 9 kg and adjusts 20 % per cycle, so a few cycles after a change the ice lands on target. Both settling pauses are 8 s.</p></div>
+</section>
+
+<!-- ================= 18 MANUAL ================= -->
+<section id="manual" class="sup-sec">
+  <h2><span class="n">18</span>Manual mode <span class="who sup">Supervisor</span></h2>
+  <p>For when automatic mode has failed. There is no automatic stop, and <b>no record</b> is made.</p>
+  <div class="split">
+    <ol class="steps">
+      <li><div><b class="t">Decide Auto can't be used safely</b><span class="d">Manual is the exception. The supervisor owns the decision.</span></div></li>
+      <li><div><b class="t">Turn the selector to <i>Manual</i></b><span class="d">On the small manual box.</span></div></li>
+      <li><div><b class="t">Dose with <span class="btn b-man">Ice</span> and <span class="btn b-man">Water</span> Start / Stop</b><span class="d">Watch the Z601 the whole time. Ice keeps falling a few kilos after you stop.</span></div></li>
+      <li><div><b class="t">Back to <i>Auto</i></b><span class="d">Before the next tote.</span></div></li>
+      <li><div><b class="t">Fix the record</b><span class="d">At Outbound, save the ice and water with <a href="#outbound-manual">Manual capture</a>. At Inbound, run the tote's cycle or fix it in the app.</span></div></li>
+    </ol>
+    <figure><div class="shot"><img src="img/real-cab-manual.jpg" width="750" height="1000" loading="lazy" decoding="async" alt="Manual control box with Auto/Manual selector and Ice and Water start and stop buttons"></div><figcaption>Auto/Manual selector, Ice Start/Stop, Water Start/Stop.</figcaption></figure>
+  </div>
+  <div class="note warn"><p>Don't leave a hand-filled tote in front of the station camera. Move it away before the next tote starts.</p></div>
+</section>
+
+<!-- ================= 19 READERS ================= -->
+<section id="readers" class="sup-sec">
+  <h2><span class="n">19</span>Cameras &amp; QR readers <span class="who sup">Supervisor</span></h2>
+  <p>Three small Raspberry Pi cameras read the labels. The station cameras talk to their cabinet by Bluetooth; the door camera talks to the door unit by cable.</p>
+  <h3 id="readers-list">Which camera talks to what</h3>
+  <div class="tbl"><table><thead><tr><th>Camera</th><th>Talks to</th><th>Name</th></tr></thead><tbody>
+    <tr><td>Inbound</td><td>Inbound cabinet, Bluetooth</td><td><code>QR-Reader</code></td></tr>
+    <tr><td>Outbound</td><td>Outbound cabinet, Bluetooth</td><td><code>QR-Reader-OUT</code></td></tr>
+    <tr><td>Door</td><td>Door unit by cable, forklifts by radio</td><td>Marks <span class="pill" style="--c:var(--s-transit)">in-transit</span></td></tr>
+  </tbody></table></div>
+  <h3 id="readers-link">Camera and station keep in touch</h3>
+  <p>The station and its camera check each other every few seconds. If the link goes quiet, both drop it and connect again by themselves; the Ready lamp blinks meanwhile. A station that loses the server keeps its finished records, up to 24, and sends them when the network is back.</p>
+  <div class="note tip"><p>A camera box can be swapped for another Raspberry Pi with the same SD card. The station finds the new one by itself within a minute or two; nothing changes on the station. The Inbound camera moved to a Raspberry Pi 3B+ on 25 Nov 2026 this way.</p></div>
+  <h3 id="readers-fresh">Only a label in view is handed over</h3>
+  <p>When the station asks for the ID, the camera hands it over only if it saw that label in the last <b>5 seconds</b>. A label nobody has seen for <b>3 minutes</b> is forgotten. A tote that left without its cycle can't pass its ID to the next one. On the Outbound camera since 17 Nov 2026 and on the Inbound camera since 1 Dec 2026.</p>
+  <div class="note tip"><p>If the station waits too long because the camera sees the label late, raise <code>QR_FRESH_MS</code> on that camera, for example to 15000. <code>0</code> turns the check off.</p></div>
+</section>
+
+<!-- ================= 20 OVERRIDE ================= -->
+<section id="override" class="sup-sec">
+  <h2><span class="n">20</span>Fix a tote's status <span class="who sup">Manager</span></h2>
+  <p>When something unexpected happens, a manager can move a trip to any status, forward or back, so the tote can be handled at the station where it really is. For example, the door camera missed the label and the tote is already at the packing line.</p>
+  <h3 id="override-steps">Step by step</h3>
+  <ol class="steps">
+    <li><div><b class="t">Open <i>Active Totes</i> with a manager account</b><span class="d"><code>10.20.30.100:3000/app/totes</code></span></div></li>
+    <li><div><b class="t">Press <i>Manage</i> on the tote's row</b><span class="d">Then choose the action <i>Override status</i>.</span></div></li>
+    <li><div><b class="t">Pick where it goes in <i>Move to</i></b><span class="d">Each status says where the tote waits in it, for example <i>outbound-ready · weighed, waiting at the door</i>.</span></div></li>
+    <li><div><b class="t">Write the reason and save</b><span class="d">The reason is required, for example <i>door camera missed the label</i>.</span></div></li>
+  </ol>
+  <h3 id="override-rules">The rules</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>When</th><th>What happens</th></tr></thead>
+    <tbody>
+      <tr><td>Moving back</td><td>Weights and line links already recorded are kept.</td></tr>
+      <tr><td>Skipping ahead</td><td>The stages in between get no new readings.</td></tr>
+      <tr><td>To <span class="pill" style="--c:var(--s-link)">product-linked</span> or later</td><td>The tote needs a line with a destination first. Link it from the same <i>Manage</i> button.</td></tr>
+      <tr><td>To <span class="pill" style="--c:var(--s-clean)">offloaded-to-clean</span></td><td>The trip closes and the tote can be filled again at Inbound.</td></tr>
+      <tr><td>Reopening a closed trip</td><td>Refused if the tote already has another open trip.</td></tr>
+      <tr><td>Every override</td><td>Saved with your name, the old and new status and the reason.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note warn"><p>Don't use it instead of a scan that really happened. If the tote was received or offloaded, scan it on its page; override is for when a station missed it.</p></div>
+</section>
+
+<!-- ================= 21 ACCESS ================= -->
+<section id="access" class="sup-sec">
+  <h2><span class="n">21</span>Accounts <span class="who sup">Supervisor</span></h2>
+  <div class="tbl"><table><thead><tr><th>Role</th><th>Can</th></tr></thead><tbody><tr><td>operator</td><td>Dashboard, lines and totes.</td></tr><tr><td>manager</td><td>Everything, plus Config: users, products, lines, destinations. In <i>Active Totes</i>, also <a href="#override">Override status</a> and <i>Delete cycle</i>.</td></tr></tbody></table></div>
+  <div class="note warn"><p>Don't keep the demo passwords. Change them in <i>Config</i> before go-live and give each supervisor their own account.</p></div>
+</section>
+
+<p class="foot-note"><span>Tote System Manual · Ayam Brand</span><span>Station firmware with Z601 scale, Pi cameras and M5 Tough forklift units · Dec 2026</span></p>
+
+</div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var root = document.documentElement;
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  var saved = store("tote-theme"); if (saved) root.dataset.theme = saved;
+  function isDark() { return root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; }
+
+  /* way back to the station page that opened the manual (?from=/inbound.html) */
+  var from = new URLSearchParams(location.search).get("from");
+  if (from && /^\/(?![\/\\])/.test(from) && !/^\/manual/.test(from)) {
+    document.querySelectorAll("[data-back]").forEach(function (a) { a.href = from; a.hidden = false; });
+  }
+
+  /* ---------- index: active section + topics, drawer on phones ---------- */
+  var side = document.getElementById("side");
+  var secLinks = [].slice.call(document.querySelectorAll("#toc ol > li > a"));
+  var topLinks = [].slice.call(document.querySelectorAll("#toc .topics a"));
+  var secById = {}; secLinks.forEach(function (a) { secById[a.hash.slice(1)] = a; });
+  function keepVisible(a) {
+    var r = a.getBoundingClientRect(), s = side.getBoundingClientRect();
+    if (r.top < s.top + 60 || r.bottom > s.bottom - 60) side.scrollTop += r.top - s.top - s.height / 3;
+  }
+  function openSection(a) {
+    secLinks.forEach(function (x) { var on = x === a; x.classList.toggle("on", on); x.parentElement.classList.toggle("open", on); if (on) x.setAttribute("aria-current", "location"); else x.removeAttribute("aria-current"); });
+    if (!side.classList.contains("searching")) keepVisible(a);
+  }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      var sec = e.target.closest("section"), a = sec && secById[sec.id];
+      if (a && !a.classList.contains("on")) openSection(a);
+      if (e.target.tagName !== "SECTION") topLinks.forEach(function (t) { t.classList.toggle("on", t.hash === "#" + e.target.id); });
+      else topLinks.forEach(function (t) { if (!t.closest("li.open")) t.classList.remove("on"); });
+    });
+  }, { rootMargin: "-20% 0px -70% 0px" });
+  secLinks.concat(topLinks).forEach(function (a) { var el = document.getElementById(a.hash.slice(1)); if (el) io.observe(el); });
+
+  var menuBtn = document.getElementById("menuBtn");
+  function setMenu(open) { document.body.classList.toggle("menu", open); menuBtn.setAttribute("aria-expanded", open ? "true" : "false"); }
+  menuBtn.addEventListener("click", function () { setMenu(!document.body.classList.contains("menu")); });
+  document.getElementById("searchBtn").addEventListener("click", function () { setMenu(true); setTimeout(function () { q.focus(); }, 80); });
+  document.addEventListener("click", function (e) { if (document.body.classList.contains("menu") && !side.contains(e.target) && !e.target.closest(".topbar")) setMenu(false); });
+  side.addEventListener("click", function (e) { if (e.target.closest("a")) setMenu(false); });
+
+  /* land on a target: flash it so the eye finds it */
+  function land(id) {
+    var el = document.getElementById(id); if (!el) return;
+    var box = el.tagName === "SECTION" ? el.querySelector("h2") : el.tagName === "H3" ? el : el.closest(".prob, .note, tr, .tbl, figure") || el;
+    box.classList.remove("hit"); void box.offsetWidth; box.classList.add("hit");
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest('a[href^="#"]'); if (!a || a.hash.length < 2) return;
+    if (a.matches(".side li > a, .brand, .flow a, .skip")) return;
+    var id = a.hash.slice(1); if (id === "top" || id === "main") return;
+    setTimeout(function () { land(id); }, 350);
+  });
+
+  /* ---------- search: sections, topics and every problem, with snippets ---------- */
+  var q = document.getElementById("q"), results = document.getElementById("results");
+  var index = [];
+  document.querySelectorAll("main section[id]:not(#top)").forEach(function (sec) {
+    var a = secById[sec.id], n = a ? a.querySelector(".n").textContent : "";
+    var title = (sec.querySelector("h2") || sec.querySelector("h1")).childNodes;
+    var t = ""; title.forEach(function (c) { if (!(c.classList && (c.classList.contains("n") || c.classList.contains("who")))) t += c.textContent; });
+    var words = textOf(sec);
+    index.push({ id: sec.id, where: n ? n + " · Section" : "Start", what: t.trim(), text: words, k: a ? (a.dataset.k || "") : "" });
+    sec.querySelectorAll("h3[id]").forEach(function (h) {
+      var body = "", el = h.nextElementSibling;
+      while (el && el.tagName !== "H3") { body += " " + textOf(el); el = el.nextElementSibling; }
+      index.push({ id: h.id, where: n + " · " + t.trim(), what: h.textContent.trim(), text: body.trim(), k: "" });
+    });
+    sec.querySelectorAll(".prob").forEach(function (p, i) {
+      if (!p.id) p.id = sec.id + "-p" + i;
+      index.push({ id: p.id, where: n + " · Problem", what: p.querySelector("h4").textContent.trim(), text: textOf(p.querySelector("dl")), k: "" });
+    });
+  });
+  function textOf(node) {
+    var out = [], w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, null);
+    while (w.nextNode()) { var t = w.currentNode, p = t.parentElement; if (p.closest("h2 .n, .who, script, svg, .trainer")) continue; out.push(t.nodeValue); }
+    return out.join(" ").replace(/\s+/g, " ").replace(/\s([.,;:)])/g, "$1").trim();
+  }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  var sel = 0, shown = [];
+  function runSearch() {
+    var v = q.value.trim().toLowerCase();
+    side.classList.toggle("searching", !!v); results.hidden = !v;
+    if (!v) { results.innerHTML = ""; return; }
+    var terms = v.split(/\s+/);
+    shown = index.map(function (r) {
+      var hay = (r.what + " " + r.k + " " + r.text).toLowerCase(), score = 0;
+      for (var i = 0; i < terms.length; i++) { if (hay.indexOf(terms[i]) < 0) return null; score += (r.what.toLowerCase().indexOf(terms[i]) >= 0 ? 5 : 0) + (r.k.indexOf(terms[i]) >= 0 ? 3 : 0) + 1; }
+      return { r: r, s: score };
+    }).filter(Boolean).sort(function (a, b) { return b.s - a.s; }).slice(0, 12).map(function (x) { return x.r; });
+    sel = 0;
+    if (!shown.length) { results.innerHTML = '<div class="none">Nothing found for “' + esc(q.value) + '”.<button type="button" id="clearQ">Clear search</button></div>'; document.getElementById("clearQ").onclick = function () { q.value = ""; runSearch(); q.focus(); }; return; }
+    var re = new RegExp("(" + terms.map(function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("|") + ")", "ig");
+    results.innerHTML = '<div class="count">' + shown.length + (shown.length === 1 ? " result" : " results") + "</div>" + shown.map(function (r, i) {
+      var low = r.text.toLowerCase(), at = -1; terms.forEach(function (t) { var p = low.indexOf(t); if (p >= 0 && (at < 0 || p < at)) at = p; });
+      var snip = at < 0 ? r.text.slice(0, 110) : (at > 40 ? "…" : "") + r.text.slice(Math.max(0, at - 40), at + 80) + "…";
+      return '<a href="#' + r.id + '"' + (i === 0 ? ' class="sel"' : "") + '><span class="where">' + esc(r.where) + '</span><span class="what">' + esc(r.what).replace(re, "<mark>$1</mark>") + '</span><span class="snip">' + esc(snip).replace(re, "<mark>$1</mark>") + "</span></a>";
+    }).join("");
+  }
+  q.addEventListener("input", runSearch);
+  q.addEventListener("keydown", function (e) {
+    var links = results.querySelectorAll("a");
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { if (!links.length) return; e.preventDefault(); links[sel].classList.remove("sel"); sel = (sel + (e.key === "ArrowDown" ? 1 : -1) + links.length) % links.length; links[sel].classList.add("sel"); links[sel].scrollIntoView({ block: "nearest" }); }
+    if (e.key === "Enter" && links[sel]) { e.preventDefault(); links[sel].click(); }
+    if (e.key === "Escape") { q.value = ""; runSearch(); }
+  });
+  results.addEventListener("click", function (e) { if (e.target.closest("a")) { setTimeout(function () { q.value = ""; runSearch(); }, 0); } });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); if (matchMedia("(max-width:960px)").matches) setMenu(true); q.focus(); }
+    if (e.key === "Escape" && document.body.classList.contains("menu")) { setMenu(false); menuBtn.focus(); }
+  });
+
+  /* ---------- theme ---------- */
+  var fig = document.getElementById("fig");
+  function figSrc() { var want = isDark() ? "figure.html" : "figure-light.html"; if (fig.getAttribute("src") !== want) fig.setAttribute("src", want); }
+  document.getElementById("themeBtn").addEventListener("click", function () { root.dataset.theme = isDark() ? "light" : "dark"; store("tote-theme", root.dataset.theme); figSrc(); });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", figSrc);
+  figSrc();
+  /* the drawing sizes itself: no inner scrollbar */
+  function fitFig() { try { var d = fig.contentDocument; if (!d || !d.body) return; d.documentElement.style.overflow = "hidden"; d.body.style.margin = "0"; var h = 0; [].forEach.call(d.body.children, function (c) { if (c.tagName === "SCRIPT") return; var r = c.getBoundingClientRect(); if (r.height) h = Math.max(h, r.bottom + d.defaultView.scrollY); }); h = Math.ceil(h + 8); if (h > 100) fig.style.height = h + "px"; } catch (e) { } }
+  fig.addEventListener("load", function () { fitFig(); setTimeout(fitFig, 400); });
+  var rz; addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(fitFig, 150); });
+
+  /* ---------- checklist ---------- */
+  var boxes = [].slice.call(document.querySelectorAll("#checklist input")), ready = document.getElementById("ready"), rt = document.getElementById("readyText");
+  function upd() { var n = boxes.filter(function (b) { return b.checked; }).length, all = n === boxes.length; ready.classList.toggle("ok", all); rt.textContent = all ? "Station ready. Place the first tote." : n + " of " + boxes.length + " checked"; }
+  boxes.forEach(function (b) { b.addEventListener("change", upd); });
+  document.getElementById("resetCheck").addEventListener("click", function () { boxes.forEach(function (b) { b.checked = false; }); upd(); });
+  upd();
+
+  /* ---------- cabinet pins ---------- */
+  var pins = [].slice.call(document.querySelectorAll("#cabPins .pin")), keys = [].slice.call(document.querySelectorAll("#cabKeys li"));
+  function pick(k) { pins.forEach(function (p) { p.classList.toggle("on", p.dataset.k === k); }); keys.forEach(function (l) { l.classList.toggle("on", l.dataset.k === k); }); }
+  pins.forEach(function (p) { p.addEventListener("click", function () { pick(p.dataset.k); }); });
+  keys.forEach(function (l) { l.addEventListener("mouseenter", function () { pick(l.dataset.k); }); });
+
+  /* ---------- lamp lab: same 250 ms tick and patterns as the firmware's indicator_task ---------- */
+  var PAT = [
+    { g: 1, id: "off", n: "Off", s: "Idle, ready", st: "IDLE", f: function () { return 0; }, m: "Nothing is running. The station is ready for a tote.", d: "Place the tote, then press START.", tm: "Always off." },
+    { g: 1, id: "fast", n: "Fast blink", s: "Ice or water flowing", st: "DISPENSING_ICE / _WATER", f: function (t) { return t % 2; }, m: "The screw or the water valve is running.", d: "Keep the tote still. START pauses if you need to.", tm: "250 ms on, 250 ms off." },
+    { g: 1, id: "med", n: "Medium blink", s: "Settling, hands off", st: "SETTLING_ICE / _WATER", f: function (t) { return t % 4 < 2; }, m: "Pouring stopped. The last ice or water lands for 8 s, then the weight is saved.", d: "Hands off the tote and the scale.", tm: "500 ms on, 500 ms off." },
+    { g: 1, id: "slow", n: "Slow blink", s: "Waiting for the QR", st: "WAITING_TOTE_ID", f: function (t) { return t % 8 < 4; }, m: "Filling is done. The station asks the camera for the label every 3 s.", d: "Make sure the label faces the camera.", tm: "1 s on, 1 s off." },
+    { g: 1, id: "pause", n: "Short flash", s: "Paused", st: "PAUSED", f: function (t) { return t % 12 < 2; }, m: "START was pressed while ice or water was flowing.", d: "Fix what's wrong, then press START to continue.", tm: "500 ms on, 2.5 s off." },
+    { g: 1, id: "solid", n: "Solid on", s: "Completed", st: "COMPLETED", f: function () { return 1; }, m: "The record went to the server. Back to idle in about a second.", d: "Check History & Log, then move the tote.", tm: "On." },
+    { g: 1, id: "err", n: "Triple flash", s: "Canceled or error", st: "CANCELED / ERROR", f: function (t) { var p = t % 20; return p < 6 && p % 2 === 0; }, m: "STOP was pressed, or the controller found an error. Nothing was saved.", d: "Check the screw and water are off. Look at tote and scale before restarting.", tm: "Three 250 ms flashes, repeating every 5 s." },
+    { g: 2, id: "on", n: "Solid on", s: "Camera connected", st: "—", f: function () { return 1; }, m: "The QR camera is connected over Bluetooth.", d: "Nothing. Scans will work.", tm: "On." },
+    { g: 2, id: "search", n: "Slow blink", s: "Connecting or lost", st: "—", f: function (t) { return t % 8 < 4; }, m: "The station is looking for its camera.", d: "Wait up to a minute. If it stays, check the camera box has power.", tm: "1 s on, 1 s off." },
+    { g: 2, id: "none", n: "Off", s: "Reader not started", st: "—", f: function () { return 0; }, m: "The QR reader hasn't started yet, usually right after power-on.", d: "Wait. If it stays off, call maintenance.", tm: "Always off." }
+  ];
+  var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, labVis = false;
+  var lampSel = { 1: "slow", 2: "on" }, focusG = 1, lt = 0, minis = [];
+  var meaning = document.getElementById("meaning"), LL1 = document.getElementById("LL1"), LL2 = document.getElementById("LL2");
+  function pat(g, id) { return PAT.filter(function (p) { return p.g === g && p.id === id; })[0]; }
+  function drawMeaning() {
+    var p = pat(focusG, lampSel[focusG]), w = "";
+    for (var k = 0; k < 20; k++) w += '<i class="' + (p.f(k) ? "on" : "") + '"></i>';
+    meaning.innerHTML = '<span class="k">' + (p.g === 1 ? "Need ID" : "Ready") + " · " + p.n + "</span><h5>" + p.s + "</h5><dl>" +
+      (p.st !== "—" ? '<dt>Screen</dt><dd><span class="scr">' + p.st + "</span></dd>" : "") +
+      "<dt>Means</dt><dd>" + p.m + "</dd><dt>You</dt><dd>" + p.d + "</dd><dt>Timing</dt><dd>" + p.tm + '</dd></dl><div class="wave">' + w + '<span class="head" id="head"></span></div><div class="wave-cap"><span>0 s</span><span>one block = 250 ms</span><span>5 s</span></div>';
+  }
+  [1, 2].forEach(function (g) {
+    var box = document.getElementById("pats" + g);
+    PAT.filter(function (p) { return p.g === g; }).forEach(function (p) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "pat"; b.setAttribute("role", "radio"); b.dataset.id = p.id;
+      b.innerHTML = '<span class="m"></span><b>' + p.n + "</b><small>" + p.s + "</small>";
+      b.addEventListener("click", function () { lampSel[g] = p.id; focusG = g; lt = 0; syncLamps(); });
+      b.addEventListener("keydown", function (e) {
+        var bs = [].slice.call(box.children), i = bs.indexOf(b), d = (e.key === "ArrowDown" || e.key === "ArrowRight") ? 1 : (e.key === "ArrowUp" || e.key === "ArrowLeft") ? -1 : 0;
+        if (!d) return; e.preventDefault(); var nb = bs[(i + d + bs.length) % bs.length]; nb.click(); nb.focus();
+      });
+      box.appendChild(b); minis.push({ el: b.querySelector(".m"), p: p });
+    });
+  });
+  function syncLamps() {
+    [1, 2].forEach(function (g) { [].forEach.call(document.getElementById("pats" + g).children, function (b) { var on = b.dataset.id === lampSel[g]; b.setAttribute("aria-checked", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; }); });
+    drawMeaning(); paintLamps();
+  }
+  new IntersectionObserver(function (es) { labVis = es[0].isIntersecting; }).observe(document.getElementById("lights"));
+  function paintLamps() {
+    var a = pat(1, lampSel[1]), b = pat(2, lampSel[2]);
+    LL1.classList.toggle("lit", !!(reduced ? a.id !== "off" : a.f(lt)));
+    LL2.classList.toggle("lit", !!(reduced ? b.id !== "none" : b.f(lt)));
+    minis.forEach(function (m) { m.el.classList.toggle("lit", !!(reduced ? m.p.f(0) || (m.p.id !== "off" && m.p.id !== "none") : m.p.f(lt))); });
+  }
+  syncLamps();
+  setInterval(function () {
+    if (!labVis) return; lt++;
+    var a = pat(1, lampSel[1]), b = pat(2, lampSel[2]);
+    LL1.classList.toggle("lit", !!(reduced ? a.id !== "off" : a.f(lt)));
+    LL2.classList.toggle("lit", !!(reduced ? b.id !== "none" : b.f(lt)));
+    minis.forEach(function (m) { m.el.classList.toggle("lit", !!(reduced ? m.p.f(0) || (m.p.id !== "off" && m.p.id !== "none") : m.p.f(lt))); });
+    var h = document.getElementById("head"); if (h) h.style.transform = "translateX(" + (meaning.querySelector(".wave").clientWidth * (lt % 20) / 20) + "px)";
+  }, 250);
+
+  /* ---------- trainer ---------- */
+  var CFG = {
+    in: { title: "Tote Inbound", tote: 31, fish: 0, pre: 0, order: ["ice", "water"], tgt: { ice: 40, water: 102 } },
+    out: { title: "Tote Outbound", tote: 31, fish: 210, pre: 136, order: ["water", "ice"], tgt: { water: 65, ice: 25 } }
+  };
+  var RATE = { ice: 2.2, water: 6 }, TAIL = 9, SETTLE = 8, MIN = 5;
+  function $(id) { return document.getElementById(id); }
+  var S = { stn: "in", spd: 2, tote: false, label: true, cam: true, st: "IDLE", phase: 0, paused: null, ice: 0, water: 0, tare: 0, settle: 0, stopAt: 0, tailStart: 0, ask: 0, simT: 0, doneT: 0, cancelT: 0, idn: 14, id: "", done: false };
+  function cfg() { return CFG[S.stn]; }
+  function gross() { if (!S.tote) return 0; var c = cfg(); return c.tote + c.fish + c.pre + S.ice + S.water; }
+  function mat() { return cfg().order[S.phase]; }
+  var logEl = $("log");
+  function say(txt, cls) {
+    var f = logEl.firstChild;
+    if (f && f.dataset.m === txt) { var c = +(f.dataset.c || 1) + 1; f.dataset.c = c; f.querySelector("time").textContent = S.simT.toFixed(0) + " s"; f.querySelector("span").innerHTML = txt + " <b>×" + c + "</b>"; return; }
+    var li = document.createElement("li"); li.dataset.m = txt; li.className = "new" + (cls ? " " + cls : "");
+    li.innerHTML = "<time>" + S.simT.toFixed(0) + " s</time><span>" + txt + "</span>";
+    logEl.insertBefore(li, logEl.firstChild); logEl.scrollTop = 0;
+    while (logEl.children.length > 8) logEl.removeChild(logEl.lastChild);
+  }
+  function startMat() { var m = mat(); S.tare = gross(); S.stopAt = m === "ice" ? cfg().tgt.ice - TAIL : cfg().tgt.water; S.st = m === "ice" ? "DISPENSING_ICE" : "DISPENSING_WATER"; }
+  function press(which) {
+    if (which === "start") {
+      if (S.st === "DISPENSING_ICE" || S.st === "DISPENSING_WATER") { S.paused = S.st; S.st = "PAUSED"; say("START while pouring: <b>paused</b>. Press START again to continue.", "warn"); return; }
+      if (S.st === "PAUSED") { S.st = S.paused; S.paused = null; say("Resumed where it stopped."); return; }
+      if (S.st !== "IDLE") { say("START is ignored during <span class='scr'>" + S.st + "</span>, on purpose.", "warn"); return; }
+      if (gross() <= MIN) { say("Weight 5 kg or less: START does nothing. Place a tote first.", "warn"); return; }
+      if (S.done) { say("This tote is done. On the floor a second START makes a second record. Roll it out first.", "err"); return; }
+      S.phase = 0; S.ice = 0; S.water = 0; S.id = ""; startMat(); say("Tote weight saved, scale zeroed. " + (mat() === "ice" ? "Ice" : "Water") + " starts.");
+    } else {
+      if (S.st === "IDLE") { say("STOP while idle: nothing to cancel."); return; }
+      if (S.st === "CANCELED") return;
+      S.st = "CANCELED"; S.cancelT = 0; S.paused = null; say("STOP: screw and water off, cycle <b>canceled</b>. Nothing is saved.", "err");
+    }
+  }
+  $("bStart").addEventListener("click", function () { press("start"); });
+  $("bStop").addEventListener("click", function () { press("stop"); });
+  function renderBtns() { var t = $("tTote"); t.textContent = S.tote ? "Roll tote out" : (S.stn === "in" ? "Place empty tote" : "Place loaded tote"); t.classList.toggle("primary", !S.tote); }
+  $("tTote").addEventListener("click", function () {
+    var on = !S.tote;
+    if (!on && S.st !== "IDLE" && S.st !== "CANCELED") { say("Don't move the tote mid-cycle. Press STOP first if you must.", "err"); return; }
+    S.tote = on; S.done = false; S.ice = 0; S.water = 0; S.id = "";
+    if (on) { S.idn++; say(S.stn === "in" ? "Empty tote on the scale, label toward the camera." : "Loaded tote on the scale: 210 kg of fish plus its Inbound ice and water."); } else say("Tote rolled out.");
+    renderBtns();
+  });
+  $("tLabel").addEventListener("click", function () { S.label = !S.label; this.setAttribute("aria-pressed", S.label ? "true" : "false"); say(S.label ? "Label facing the camera again." : "Label turned away from the camera."); });
+  $("tCam").addEventListener("click", function () { S.cam = !S.cam; this.setAttribute("aria-pressed", S.cam ? "true" : "false"); say(S.cam ? "Camera reconnected. Ready lamp goes solid." : "Camera disconnected. Ready lamp starts blinking.", S.cam ? "" : "warn"); });
+  document.querySelectorAll("[data-stn]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (S.st !== "IDLE" && S.st !== "CANCELED") { say("Finish or STOP this cycle before switching station.", "warn"); return; }
+      S.stn = b.dataset.stn; document.querySelectorAll("[data-stn]").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      S.tote = false; S.done = false; S.ice = 0; S.water = 0; S.id = ""; logEl.innerHTML = "";
+      say("Switched to " + cfg().title + ": " + cfg().order.join(" first, then ") + "."); renderBtns();
+    });
+  });
+  document.querySelectorAll("[data-spd]").forEach(function (b) { b.addEventListener("click", function () { S.spd = +b.dataset.spd; document.querySelectorAll("[data-spd]").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); }); });
+
+  function step(dt) {
+    S.simT += dt;
+    var st = S.st;
+    if (st === "DISPENSING_ICE" || st === "DISPENSING_WATER") {
+      var m = mat(); S[m] = Math.min(S[m] + RATE[m] * dt, S.stopAt + 0.0001);
+      if (S[m] >= S.stopAt) { S.settle = 0; S.tailStart = S[m]; S.st = m === "ice" ? "SETTLING_ICE" : "SETTLING_WATER"; say(m === "ice" ? "Screw stops " + TAIL + " kg early. The ice in the chute keeps falling." : "Water reached target. Settling 8 s."); }
+    } else if (st === "SETTLING_ICE" || st === "SETTLING_WATER") {
+      var m2 = st === "SETTLING_ICE" ? "ice" : "water"; S.settle += dt;
+      if (m2 === "ice") { var f = (1 - Math.exp(-S.settle)) / (1 - Math.exp(-SETTLE)); S.ice = S.tailStart + (TAIL + 0.4) * Math.min(1, f); }
+      if (S.settle >= SETTLE) {
+        say((m2 === "ice" ? "Ice" : "Water") + " saved: <b>" + S[m2].toFixed(1) + " kg</b>.");
+        if (S.phase === 0) { S.phase = 1; startMat(); say("Scale zeroed again. " + (mat() === "ice" ? "Ice" : "Water") + " starts."); }
+        else { S.st = "WAITING_TOTE_ID"; S.ask = 0; say("Asking the camera for the QR every 3 s."); }
+      }
+    } else if (st === "WAITING_TOTE_ID") {
+      S.ask += dt;
+      if (S.ask >= 3) {
+        S.ask = 0;
+        if (!S.cam) say("Camera not connected: no answer. The Ready lamp is blinking.", "warn");
+        else if (!S.label) say("Camera answers <span class='scr'>NO_QR</span>: it can't see the label.", "warn");
+        else { S.id = "T" + String(S.idn).padStart(3, "0"); S.st = "COMPLETED"; S.doneT = 0; say("QR read: <b>" + S.id + "</b>. Record sent to the server" + (S.stn === "out" ? " with 210 kg of fish" : "") + "."); }
+      }
+    } else if (st === "COMPLETED") {
+      S.doneT += dt; if (S.doneT >= 1.5) { S.st = "IDLE"; S.done = true; say("Back to idle. Check History &amp; Log, then roll the tote out."); }
+    } else if (st === "CANCELED") {
+      S.cancelT += dt; if (S.cancelT >= 3) { S.st = "IDLE"; S.ice = 0; S.water = 0; say("Idle again after the cancel."); }
+    }
+  }
+  var tick = 0;
+  function lamp1() {
+    switch (S.st) {
+      case "IDLE": return 0;
+      case "DISPENSING_ICE": case "DISPENSING_WATER": return tick % 2;
+      case "SETTLING_ICE": case "SETTLING_WATER": return tick % 4 < 2;
+      case "PAUSED": return tick % 12 < 2;
+      case "WAITING_TOTE_ID": return tick % 8 < 4;
+      case "COMPLETED": return 1;
+      case "CANCELED": var p = tick % 20; return p < 6 && p % 2 === 0;
+    } return 0;
+  }
+  var el = { L1: $("L1"), L2: $("L2"), st: $("scrState"), w: $("scrW"), id: $("fId"), fish: $("fFish"), fishL: $("fFishL"), ice: $("fIce"), water: $("fWater"), prog: $("prog"), title: $("scrTitle"), camDot: $("camDot"),
+    lIce: $("lIce"), lWater: $("lWater"), lFish: $("lFish"), iceS: $("iceStream"), watS: $("waterStream"), auger: $("auger"), valve: $("valve"), tote: $("tote"), noTote: $("noTote"), beam: $("beam"), qr: $("qr") };
+  var ang = 0;
+  function render() {
+    var c = cfg(), name = S.st === "IDLE" ? "IDLE — READY" : S.st;
+    el.title.textContent = c.title;
+    if (el.st.textContent !== name) { el.st.textContent = name; el.st.className = "st-name" + (S.st === "CANCELED" ? " stop" : S.st === "COMPLETED" ? " done" : ""); }
+    var net = (S.st === "IDLE" || S.st === "CANCELED") ? gross() : gross() - S.tare;
+    el.w.textContent = net.toFixed(1) + " kg";
+    el.id.textContent = S.id || "--";
+    el.fishL.textContent = S.stn === "out" ? "Fish weight" : "Tote weight";
+    el.fish.textContent = S.stn === "out" ? (S.id ? "210.0 kg" : "-- kg") : (S.tote ? c.tote.toFixed(1) + " kg" : "-- kg");
+    var started = S.st !== "IDLE" || S.done;
+    el.ice.textContent = started && S.ice > 0 ? S.ice.toFixed(1) + " kg" : "-- kg";
+    el.water.textContent = started && S.water > 0 ? S.water.toFixed(1) + " kg" : "-- kg";
+    var prog = S.st === "IDLE" ? (S.done ? 1 : 0) : Math.min(1, (S.ice + S.water) / (c.tgt.ice + c.tgt.water)); if (S.st === "CANCELED") prog = 0;
+    el.prog.style.transform = "scaleX(" + prog.toFixed(3) + ")";
+    el.camDot.classList.toggle("off", !S.cam);
+    el.tote.style.opacity = S.tote ? 1 : 0; el.noTote.style.opacity = S.tote ? 0 : 1;
+    var base = 292, out = S.stn === "out", fishH = S.tote && out ? 40 : 0;
+    var iceKg = S.ice + (out ? 25 : 0), watKg = S.water + (out ? 45 : 0);
+    var iceH = S.tote ? iceKg * 0.9 : 0, watH = S.tote ? Math.min(140, fishH + iceH * 0.35 + watKg * 0.62) : 0;
+    el.lFish.setAttribute("y", base - fishH); el.lFish.setAttribute("height", fishH);
+    el.lIce.setAttribute("y", base - fishH - iceH); el.lIce.setAttribute("height", iceH);
+    el.lWater.setAttribute("y", base - watH); el.lWater.setAttribute("height", watH);
+    var iceOn = S.st === "DISPENSING_ICE" || (S.st === "SETTLING_ICE" && S.settle < 2.2), watOn = S.st === "DISPENSING_WATER";
+    el.iceS.setAttribute("opacity", iceOn ? (S.st === "SETTLING_ICE" ? Math.max(0, 1 - S.settle / 2.2) : 1) : 0);
+    el.watS.setAttribute("opacity", watOn ? 1 : 0);
+    if (S.st === "DISPENSING_ICE") ang = (ang + 12 * S.spd) % 360;
+    el.auger.setAttribute("transform", "rotate(" + ang + " 210 25)");
+    el.valve.setAttribute("transform", watOn ? "rotate(90 352 42)" : "");
+    el.qr.style.opacity = S.label ? 1 : .15;
+    el.beam.setAttribute("opacity", S.st === "WAITING_TOTE_ID" && S.cam && S.tote ? (S.label ? .35 : .15) : 0);
+  }
+  var last = performance.now(), acc = 0, trVis = false;
+  new IntersectionObserver(function (es) { trVis = es[0].isIntersecting; }).observe($("tr"));
+  function frame(now) {
+    var dt = Math.min(.1, (now - last) / 1000); last = now;
+    if (trVis) {
+      step(dt * S.spd); acc += dt; while (acc >= .25) { acc -= .25; tick++; }
+      el.L1.classList.toggle("lit", !!lamp1()); el.L2.classList.toggle("lit", !!(S.cam ? 1 : tick % 8 < 4)); render();
+    }
+    requestAnimationFrame(frame);
+  }
+  renderBtns(); render(); say("Place a tote, then press START.");
+  requestAnimationFrame(frame);
+})();
+</script>
+
+
+</body></html>
