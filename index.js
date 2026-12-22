@@ -3,6 +3,7 @@ const express = require('express');
 const rateLimit = require('express-rate-limit');
 const db = require('./db');
 const { transitions: ALLOWED_TRANSITIONS, hasDestination, lifecycleRoute } = require('./lifecycle');
+const { createCameraHealth } = require('./camera-health');
 const WebSocket = require('ws');
 const path = require('path');
 const ExcelJS = require('exceljs');
@@ -59,6 +60,8 @@ app.post('/api/auth/login', async (req, res) => {
 const PUBLIC_API_ROUTES = [
   ['POST',  /^\/totes\/?$/],                              // inbound: create tote
   ['GET',   /^\/stations\/health\/?$/],                    // station link diagnostics
+  ['POST',  /^\/cameras\/health\/?$/],                     // camera Pis: health sample
+  ['GET',   /^\/cameras\/health\/?$/],                     // camera Pis: full report + history
   ['GET',   /^\/totes\/?$/],                              // station history list
   ['GET',   /^\/totes\/(?!export(?:$|\/))[^/]+\/?$/],     // view one tote (NOT export)
   ['PUT',   /^\/totes\/[^/]+\/?$/],                       // outbound: update weights
@@ -1359,7 +1362,22 @@ app.get('/api/stations/health', (req, res) => {
       events: entry.events.map(e => ({ at: new Date(e.at).toISOString(), ev: e.ev })),
     };
   }
-  res.json({ now: new Date(now).toISOString(), stations });
+  res.json({ now: new Date(now).toISOString(), stations, cameras: cameraHealth.summary() });
+});
+
+// ── Camera Pi health (Rspi_QR_BLE/tools/cam_health.py, one sample a minute) ──
+const cameraHealth = createCameraHealth();
+
+app.post('/api/cameras/health', (req, res) => {
+  const error = cameraHealth.record(req.body, req.ip);
+  if (error) return res.status(400).json({ error });
+  res.json({ ok: true });
+});
+
+// ?history=N adds the last N compact samples (max 240, ~4 h).
+app.get('/api/cameras/health', (req, res) => {
+  const history = Math.min(Math.max(parseInt(req.query.history, 10) || 0, 0), 240);
+  res.json({ now: new Date().toISOString(), cameras: cameraHealth.summary({ full: true, history }) });
 });
 
 wss.on('connection', (ws, req) => {

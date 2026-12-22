@@ -47,9 +47,12 @@ The portal requires login. Two roles:
   (production lines, destinations, fish types, sizes) and **user management**.
 - **production**: everything except Config and user management.
 
-The REST API (`/api/*`, except `/api/auth/login`) requires a bearer token; the
-ESP32 hardware is unaffected because it only uses the WebSocket. Auth uses Node's
-built-in `crypto` (scrypt password hashing + HMAC-signed tokens) — no extra deps.
+The REST API (`/api/*`) requires a bearer token, **except** a small allowlist
+(`PUBLIC_API_ROUTES` in `index.js`) of the calls the floor uses without logging in:
+the ESP32 stations (create tote, outbound update, tote validation), the station
+pages (inbound, outbound, receiver, offload, viewer, link) and the door camera Pi.
+See *API reference* below. Auth uses Node's built-in `crypto` (scrypt password
+hashing + HMAC-signed tokens) — no extra deps.
 
 Default accounts are seeded on first server start (change them in Config):
 
@@ -71,6 +74,10 @@ Key endpoints: `POST /api/auth/login`, `GET /api/auth/me`, `GET/POST/PUT/DELETE
 - Endpoints to create, query, and update tote information
 - Rate limiting for security (100 requests per 15 minutes per IP)
 - Dockerized with docker-compose for easy deployment
+- Tote lifecycle enforced in one place (`lifecycle.js`, `docs/lifecycle.md`)
+- Manager-only status override with an audit trail (`tote_status_overrides`)
+- Records where outbound ice/water came from (`totes.outbound_source`)
+- Station link health from the ESP32 heartbeats (`GET /api/stations/health`)
 
 ## Tote Inventory (physical assets)
 
@@ -94,6 +101,79 @@ Inventory endpoints (reads: any authed user; writes: management only):
 `PUT /api/tote-assets/:id` (status/comments), `DELETE /api/tote-assets/:id`
 (blocked with 409 if the tote has processing history — retire it instead).
 
+## Tote Lifecycle and Manager Tools
+
+Each processing cycle (one row in `totes`) follows
+`inbound-ready → product-linked → outbound-ready → in-transit → received-for-packing → offloaded-to-clean`.
+The full rules are in [`docs/lifecycle.md`](docs/lifecycle.md); in short:
+
+- A physical tote has at most one open cycle: `POST /api/totes` answers 409 while
+  any earlier cycle of that tote is not `offloaded-to-clean`.
+- `PATCH /api/totes/:id/status` (stations and floor pages) only allows the next
+  step of the sequence; `force` no longer bypasses it.
+- The outbound update (`PUT /api/totes/:id`) needs a product link with a
+  destination on every link, and moves the cycle to `outbound-ready`. The door
+  camera Pi (`Rspi_QR_ESPNOW`) marks it `in-transit` when the door has the order.
+- Dashboard actions send `record_id` + `expected_status`; if the cycle changed
+  meanwhile the server answers 409 instead of overwriting it.
+
+Management-only tools (dashboard → **Manage** on a cycle):
+
+| Endpoint | Does |
+|---|---|
+| `PUT /api/totes/:id/cycles/:recordId/status` | **Override status**: move a cycle to any status, forward or back, to send a tote to another station after something unexpected. Body `{ status, expected_status, reason }`; `reason` is required and every change is stored in `tote_status_overrides` (cycle, tote, from, to, reason, user, time). Moving to `product-linked`…`received-for-packing` still needs a line with a destination; closing does not; reopening is refused while the tote has another open cycle. |
+| `DELETE /api/totes/:id/cycles/:recordId` | Delete one cycle and its line links (the physical tote and its other cycles stay). Body `{ expected_status }`. |
+
+## Outbound Values: Machine, Manual Capture, Dashboard
+
+`totes.outbound_source` says who last changed a cycle's outbound values
+(`ice_out_kg`, `water_out_kg`, `temp_out`, `fish_kg`/`raw_kg`):
+
+| Value | Written by |
+|---|---|
+| `machine` | The outbound ESP32 (it sends no `source`) |
+| `manual` | **Manual capture** on `outbound.html`: the operator types the tote and the ice and water added by hand (whole kilos) |
+| `dashboard` | The dashboard edit dialog |
+| `NULL` | Cycles recorded before December 2026 (unknown) |
+
+`PUT /api/totes/:id` takes an optional `source` (`machine` / `manual` /
+`dashboard`, anything else → 400). The label changes only when an outbound value
+really changes, so re-saving unchanged values does not relabel a capture. The
+dashboard shows a **manual** or **edited** tag next to Ice Out, and the outbound
+page history tags manual captures. To count them:
+`SELECT outbound_source, COUNT(*) FROM totes GROUP BY outbound_source;`
+
+## Station Link Health
+
+`GET /api/stations/health` (public) returns, per ESP32 station, whether its
+WebSocket is connected, seconds since the last heartbeat, its IP, the last
+heartbeat (firmware, uptime, WiFi, BLE reader state and stored address, Outbox,
+heap, last reset reason…) and its last 100 `net_event`s. The fields are described
+in the `tote_inbound` / `tote_outbound` READMEs (*Network, backend link and BLE
+reader*).
+
+The WebSocket server pings every client every 10 s and cuts a station only after
+**3 missed pongs** (~30 s); cutting on the first miss made a station on weak WiFi
+reconnect every ~35 s.
+
+### Camera Pi health
+
+The two QR camera Pis run `tote-cam-health` (`Rspi_QR_BLE/tools/cam_health.py`).
+Each one POSTs a sample every minute to `POST /api/cameras/health`, which is
+public like the station routes. A sample has `role`, `status` (`ok` / `warn` /
+`fail`), `problems[]` (`{level, code, text}`), and these blocks: system
+(temperature, throttling), WiFi, pings to the router / server / its ESP32 (loss,
+latency, duplicate replies), and the reader's BLE link and camera.
+
+- `GET /api/stations/health` adds `cameras.<role>`: a short view with
+  `last_report_s_ago`, `status`, `problems`, temperature, RSSI, AP and pings.
+- `GET /api/cameras/health?history=N` adds the full last sample and the last
+  N compact samples (up to 240, about 4 h).
+
+All of this is kept in memory (`camera-health.js`), like the heartbeats. A Pi
+that has not reported for 180 s shows as `fail` with `no_reports`. Each Pi also
+keeps its own two-week history.
+
 ## Tote Data Structure
 
 Each tote contains the following fields:
@@ -110,6 +190,10 @@ Each tote contains the following fields:
 - `fish_kg` (unsigned integer): Fish weight in kilograms
 - `ice_out_kg` (unsigned integer): Output ice weight in kilograms
 - `temp_out` (decimal): Output temperature
+- `outbound_source` (`machine` | `manual` | `dashboard`): who last changed the outbound values (see above)
+
+All weights are whole kilograms: a negative or non-numeric weight is refused with
+400 (`<field> must be a non-negative integer`).
 
 ### Automatic field:
 - `created_at` (timestamp): Creation date and time (generated automatically)
@@ -244,18 +328,29 @@ Response (200 OK):
 }
 ```
 
-### 4. Update a Tote (New)
-**PUT** `/api/totes/:id`
+### 4. Update a Tote (outbound)
+**PUT** `/api/totes/:id` (public: outbound ESP32, outbound page manual capture, dashboard)
 
-Updates the optional fields of the tote (fish_kg, ice_out_kg, temp_out). Only the fields sent in the request are updated.
+Updates the open cycle of the tote. Only the fields sent are updated. Sending
+`raw_kg` recomputes `fish_kg = raw_kg − tote_kg − ice_kg − water_kg`. Any outbound
+field requires the cycle to be `product-linked` or `outbound-ready` with a
+destination on every line link (else 409) and moves it to `outbound-ready`.
+Optional: `source` (see *Outbound Values*), and `record_id` + `expected_status`
+to refuse the update (409) if the cycle changed since it was read.
 
-Request body:
+Request body (machine):
 ```json
 {
-  "fish_kg": 200,
-  "ice_out_kg": 20,
+  "raw_kg": 220,
+  "ice_out_kg": 25,
+  "water_out_kg": 15,
   "temp_out": 2.5
 }
+```
+
+Manual capture from `outbound.html`:
+```json
+{ "ice_out_kg": 30, "water_out_kg": 20, "source": "manual", "record_id": 42, "expected_status": "product-linked" }
 ```
 
 Response (200 OK):
@@ -276,6 +371,34 @@ Response (200 OK):
   }
 }
 ```
+
+### 5. API Reference
+
+**Public** (no login; used by stations, floor pages and the door Pi):
+
+| Method | Path | Purpose |
+|---|---|---|
+| `POST` | `/api/totes` | Inbound ESP32: create a cycle |
+| `GET` | `/api/totes` | All cycles (with linked lines) |
+| `GET` | `/api/totes/:id` | Open cycle of a tote (ignores `offloaded-to-clean`) |
+| `PUT` | `/api/totes/:id` | Outbound update / manual capture / dashboard edit |
+| `POST` | `/api/totes/:id/complete` | Close a `received-for-packing` cycle |
+| `PATCH` | `/api/totes/:id/status` | Next step of the sequence only (receiver, offload, door Pi) |
+| `GET` | `/api/totes/:id/lines` | Lines linked to a tote |
+| `GET` | `/api/lines`, `/api/lines/:id`, `/api/lines/:id/assignments`, `/api/lines/:id/totes` | Line reads |
+| `POST` | `/api/tote-line/link` | Link a tote to a line |
+| `PATCH` | `/api/tote-line/destination` | Set a link's destination |
+| `GET` | `/api/stations/health` | ESP32 link diagnostics (+ camera Pi summary) |
+| `POST` / `GET` | `/api/cameras/health` | Camera Pi health sample / full report + history |
+
+**Logged in** (any role): `GET /api/auth/me`, `GET /api/totes/export`,
+`PUT /api/tote-line/link` (replace a link), `GET /api/config/options`,
+`GET /api/tote-assets`, `/api/products` (CRUD), `POST /api/lines/:id/assign` and
+`/unassign`, `GET /api/analytics/dashboard`.
+
+**Management only**: `/api/users` (CRUD), writes to `/api/config/options`,
+`/api/tote-assets` and `/api/lines`, `PUT /api/totes/:id/cycles/:recordId/status`
+(override), `DELETE /api/totes/:id/cycles/:recordId`.
 
 ## Usage Examples with curl
 
@@ -329,9 +452,15 @@ You can customize these values by creating a `.env` file based on `.env.example`
 
 ```
 Tote_backend/
-├── index.js           # Express server and endpoints
+├── index.js           # Express server, endpoints, WebSocket hub, ensureSchema() migrations
+├── auth.js            # Login, tokens, roles, users table
+├── lifecycle.js       # Allowed status transitions + per-tote transaction wrapper
 ├── db.js              # MySQL connection configuration
-├── init-db.js         # DB initialization script
+├── init-db.js         # DB initialization script (DESTRUCTIVE: drops and recreates tables)
+├── seed.js            # Demo production history
+├── docs/lifecycle.md  # Lifecycle, override and outbound-source rules
+├── test/              # node --test test/lifecycle.test.js
+├── public/            # Station pages (inbound, outbound, receiver, viewer…), app/ (built Vue SPA), manual/ (operator manual)
 ├── package.json       # Project dependencies
 ├── Dockerfile         # Backend Docker image
 ├── docker-compose.yml # Service orchestration
@@ -339,6 +468,29 @@ Tote_backend/
 ├── .env.example       # Environment variables example
 └── README.md          # This documentation
 ```
+
+## Production Deployment (cfpp-server)
+
+Production runs on `cfpp-server` (`10.20.30.100`) in
+`~/tote-server/Tote_backend`, a git checkout whose working tree also holds
+server-only edits (`docker-compose.yml`, `nginx.conf`, `package-lock.json`) that
+must not be overwritten. Deploys copy the changed files in and rebuild only the
+backend container:
+
+1. Check both stations are `IDLE` (station pages or `GET /api/stations/health`).
+   A deploy restarts the backend: stations lose the WebSocket for ~6 s and
+   reconnect by themselves; records queue in their Outbox meanwhile.
+2. Back up the files you will replace and the database, e.g.
+   `docker exec tote_mysql sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction tote_db' > backups/<name>-<date>/tote_db.sql`.
+3. Copy the files to a staging folder first. **`public/app` is bind-mounted**
+   into the container, so copying it is live immediately; the other `public/`
+   files and the server code are baked into the image.
+4. Apply and rebuild: `docker compose up -d --no-deps --build backend`.
+5. Verify: `docker logs tote_backend` (migrations, no errors), the served pages,
+   and that both stations are connected again in `GET /api/stations/health`.
+
+Schema changes go in `ensureSchema()` (`CREATE TABLE IF NOT EXISTS`, checked
+`ALTER TABLE`), which runs at every start. Never run `init-db.js` on production.
 
 ## Direct MySQL Access
 
