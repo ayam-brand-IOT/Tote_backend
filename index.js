@@ -59,6 +59,7 @@ app.post('/api/auth/login', async (req, res) => {
 // requires a valid token. Paths here are relative to the '/api' mount.
 const PUBLIC_API_ROUTES = [
   ['POST',  /^\/totes\/?$/],                              // inbound: create tote
+  ['GET',   /^\/totes\/[^/]+\/inbound-check\/?$/],         // inbound: add-by-hand check
   ['GET',   /^\/stations\/health\/?$/],                    // station link diagnostics
   ['POST',  /^\/cameras\/health\/?$/],                     // camera Pis: health sample
   ['GET',   /^\/cameras\/health\/?$/],                     // camera Pis: full report + history
@@ -390,10 +391,40 @@ app.put('/api/totes/:id/cycles/:recordId/status', requireManagement, lifecycleRo
   res.json({ message: `${id} moved from ${record.status} to ${status}.`, record_id: record.id, from_status: record.status, status });
 }));
 
+// Who created a cycle (totes.inbound_source): the inbound machine, or a person
+// on the inbound page's "Add tote by hand" form.
+const INBOUND_SOURCES = ['machine', 'manual'];
+
+// Before adding a tote by hand on the inbound page: can this tote start a new
+// cycle, and what did it weigh empty last time (to suggest it)?
+app.get('/api/totes/:id/inbound-check', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const [asset] = await db.query('SELECT status FROM tote_assets WHERE tote_id = ?', [id]);
+    const [open] = await db.query(
+      "SELECT id, status, created_at FROM totes WHERE tote_id = ? AND status != 'offloaded-to-clean' ORDER BY created_at DESC LIMIT 1", [id]);
+    const [last] = await db.query(
+      'SELECT tote_kg, created_at FROM totes WHERE tote_id = ? AND tote_kg > 0 ORDER BY created_at DESC LIMIT 1', [id]);
+    res.json({
+      tote_id: id,
+      asset_status: asset.length ? asset[0].status : null,
+      open_cycle: open.length ? { record_id: open[0].id, status: open[0].status, created_at: open[0].created_at } : null,
+      last_tote_kg: last.length ? last[0].tote_kg : null,
+      last_tote_kg_at: last.length ? last[0].created_at : null,
+    });
+  } catch (error) {
+    console.error('Error checking tote for inbound:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 app.post('/api/totes', lifecycleRoute(db, async (req, res, db) => {
   try {
-    const { tote_id, tote_kg, water_kg, ice_kg, fish_kg, raw_kg, ice_out_kg, water_out_kg, temp_out } = req.body;
+    const { tote_id, tote_kg, water_kg, ice_kg, fish_kg, raw_kg, ice_out_kg, water_out_kg, temp_out, source } = req.body;
     if (!tote_id) return res.status(400).json({ error: 'tote_id is required' });
+    // Who created the cycle (totes.inbound_source): the machine sends no source.
+    if (source !== undefined && !INBOUND_SOURCES.includes(source))
+      return res.status(400).json({ error: `source must be one of: ${INBOUND_SOURCES.join(', ')}` });
 
     // Validate against the physical tote inventory (tote_assets). The tote must
     // exist and be usable — no more free-text tote IDs.
@@ -433,15 +464,16 @@ app.post('/api/totes', lifecycleRoute(db, async (req, res, db) => {
       temp_out:     validateTemp(temp_out, 'temp_out', true)
     };
 
+    const inboundSource = source || 'machine';
     const [result] = await db.query(
-      'INSERT INTO totes (tote_id, tote_kg, water_kg, ice_kg, fish_kg, raw_kg, ice_out_kg, water_out_kg, temp_out, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-      [tote_id, v.tote_kg, v.water_kg, v.ice_kg, v.fish_kg, v.raw_kg, v.ice_out_kg, v.water_out_kg, v.temp_out, 'inbound-ready']
+      'INSERT INTO totes (tote_id, tote_kg, water_kg, ice_kg, fish_kg, raw_kg, ice_out_kg, water_out_kg, temp_out, status, inbound_source) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      [tote_id, v.tote_kg, v.water_kg, v.ice_kg, v.fish_kg, v.raw_kg, v.ice_out_kg, v.water_out_kg, v.temp_out, 'inbound-ready', inboundSource]
     );
 
     req.afterLifecycleCommit(() => broadcastToBrowsers({ type: 'tote_created', station: 'inbound', toteId: tote_id,
-      tote_kg: v.tote_kg, ice_kg: v.ice_kg, water_kg: v.water_kg }));
+      tote_kg: v.tote_kg, ice_kg: v.ice_kg, water_kg: v.water_kg, inbound_source: inboundSource }));
 
-    res.status(201).json({ message: 'Tote added successfully', tote: { id: result.insertId, tote_id, ...v } });
+    res.status(201).json({ message: 'Tote added successfully', tote: { id: result.insertId, tote_id, ...v, inbound_source: inboundSource } });
   } catch (error) {
     console.error('Error adding tote:', error);
     if (error.message && (error.message.includes('must be a non-negative integer') || error.message.includes('must be a valid number')))
@@ -1482,6 +1514,16 @@ async function ensureSchema() {
     if (sourceCols.length === 0) {
       await db.query("ALTER TABLE totes ADD COLUMN outbound_source ENUM('machine','manual','dashboard') NULL AFTER temp_out");
       console.log("Migration: added 'outbound_source' column to totes");
+    }
+
+    // Who created the cycle: the inbound machine or a person adding it by hand
+    // on the inbound page. Existing rows stay NULL: never recorded.
+    const [inboundCols] = await db.query(
+      "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'totes' AND COLUMN_NAME = 'inbound_source'"
+    );
+    if (inboundCols.length === 0) {
+      await db.query("ALTER TABLE totes ADD COLUMN inbound_source ENUM('machine','manual') NULL AFTER raw_kg");
+      console.log("Migration: added 'inbound_source' column to totes");
     }
 
     // Auth: users table + default accounts.

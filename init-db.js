@@ -54,6 +54,7 @@ async function initializeDatabase() {
         ice_kg INT UNSIGNED NOT NULL DEFAULT 0,
         fish_kg INT UNSIGNED NULL,
         raw_kg INT UNSIGNED NOT NULL DEFAULT 0,
+        inbound_source ENUM('machine','manual') NULL,
         ice_out_kg INT UNSIGNED NULL,
         water_out_kg INT UNSIGNED NOT NULL DEFAULT 0,
         temp_out DECIMAL(5,2) NULL,

@@ -143,6 +143,37 @@ dashboard shows a **manual** or **edited** tag next to Ice Out, and the outbound
 page history tags manual captures. To count them:
 `SELECT outbound_source, COUNT(*) FROM totes GROUP BY outbound_source;`
 
+## Inbound Totes Added by Hand
+
+`inbound.html` has an **Add tote by hand** sheet for a tote filled with ice and
+water without the machine. The operator types:
+- the tote (`14`, `t14` and `T014` all work);
+- its empty weight, suggested from the tote's last cycle;
+- the ice and water added.
+
+All weights are whole kilos. The page first calls
+`GET /api/totes/:id/inbound-check` (public). The answer is `asset_status`,
+`open_cycle` (or `null`) and `last_tote_kg` / `last_tote_kg_at`. From that the
+page says why a tote can't start a cycle: it is not in the inventory, it is in
+maintenance or retired, it has not finished its last cycle, or the machine is
+filling it right now.
+
+It saves through `POST /api/totes` like the machine, so the same rules apply,
+with `source: "manual"` and `raw_kg` = empty + ice + water. The tote starts at
+`inbound-ready`.
+
+`totes.inbound_source` records who created the cycle:
+
+| Value | Created by |
+|---|---|
+| `machine` | The inbound ESP32 (it sends no `source`) |
+| `manual` | **Add tote by hand** on `inbound.html` |
+| `NULL` | Cycles recorded before 2026-12-26 (unknown) |
+
+`POST /api/totes` refuses any other `source` with 400. The inbound page history,
+the toast and the dashboard (next to Ice In) tag these cycles **manual**. Later
+dashboard edits of the inbound weights do not change the label.
+
 ## Station Link Health
 
 `GET /api/stations/health` (public) returns, per ESP32 station, whether its
@@ -191,6 +222,7 @@ Each tote contains the following fields:
 - `ice_out_kg` (unsigned integer): Output ice weight in kilograms
 - `temp_out` (decimal): Output temperature
 - `outbound_source` (`machine` | `manual` | `dashboard`): who last changed the outbound values (see above)
+- `inbound_source` (`machine` | `manual`): who created the cycle (see *Inbound Totes Added by Hand*)
 
 All weights are whole kilograms: a negative or non-numeric weight is refused with
 400 (`<field> must be a non-negative integer`).
@@ -378,7 +410,8 @@ Response (200 OK):
 
 | Method | Path | Purpose |
 |---|---|---|
-| `POST` | `/api/totes` | Inbound ESP32: create a cycle |
+| `POST` | `/api/totes` | Inbound ESP32 / inbound page "Add tote by hand": create a cycle |
+| `GET` | `/api/totes/:id/inbound-check` | Can this tote start a cycle, and its last empty weight |
 | `GET` | `/api/totes` | All cycles (with linked lines) |
 | `GET` | `/api/totes/:id` | Open cycle of a tote (ignores `offloaded-to-clean`) |
 | `PUT` | `/api/totes/:id` | Outbound update / manual capture / dashboard edit |

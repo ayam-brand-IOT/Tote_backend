@@ -30,6 +30,14 @@ Required sequence:
 - Cycles recorded before the column existed stay `NULL` (source unknown). The column is added by `ensureSchema` at startup.
 - Manual capture records only `ice_out_kg` and `water_out_kg` (whole kilos) with the same rules as the machine: a product-linked or outbound-ready tote with a destination on every link; it moves to outbound-ready.
 
+## Inbound source
+
+`totes.inbound_source` records who created a cycle:
+- `machine`: the inbound station, which sends no `source`.
+- `manual`: the **Add tote by hand** sheet on `inbound.html`, which sends `source: "manual"`.
+
+`POST /api/totes` refuses any other `source` with 400. A cycle added by hand follows the same rules as the machine: the tote must be in `tote_assets`, it must be `active`, and it must have no unfinished cycle. It starts at `inbound-ready`. `ensureSchema` adds the column; older cycles stay `NULL`.
+
 Existing inconsistent records are not automatically repaired. In particular, an older unfinished cycle blocks reuse even if a more recent cycle is closed. Resolve such records with an audited operational decision; do not delete history or mark it complete merely to bypass the check.
 
 Regression checks (Node.js with node:test support):

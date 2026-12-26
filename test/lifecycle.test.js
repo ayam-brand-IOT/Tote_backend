@@ -24,7 +24,8 @@ function harness(status, links = [{ destination: 'F1' }], otherCycles = [], fiel
       return [{ insertId: 2 }];
     },
   };
-  const pool = { getConnection: async () => connection };
+  // query: plain reads outside a transaction (e.g. the inbound check).
+  const pool = { getConnection: async () => connection, query: (...args) => connection.query(...args) };
   const app = Object.fromEntries(['get', 'post', 'put', 'patch', 'delete'].map(method => [method, (path, ...handlers) => routes.set(`${method} ${path}`, handlers.at(-1))]));
   const source = fs.readFileSync(require.resolve('../index'), 'utf8');
   vm.runInNewContext(source.slice(source.indexOf("function cycleChanged("), source.indexOf('// ========== PRODUCT ENDPOINTS ==========')), {
@@ -200,4 +201,45 @@ test('a new raw weight from the machine relabels the cycle machine', async () =>
   const h = harness('outbound-ready', [{ destination: 'F1' }], [], { raw_kg: 160, ice_out_kg: 30, water_out_kg: 20, outbound_source: 'manual' });
   assert.equal((await h.call(OUTBOUND, { raw_kg: 220, ice_out_kg: 30, water_out_kg: 20 })).statusCode, 200);
   assert.ok(h.writes[0].params.includes('machine'));
+});
+
+// ── Inbound source (machine / added by hand on the inbound page) ────────────
+test('a cycle from the inbound machine is labelled machine', async () => {
+  const h = harness('offloaded-to-clean');
+  const res = await h.call('post /api/totes', { tote_id: 'T001', tote_kg: 32, ice_kg: 40, water_kg: 100, raw_kg: 172 });
+  assert.equal(res.statusCode, 201);
+  assert.ok(h.writes[0].sql.includes('inbound_source'));
+  assert.equal(h.writes[0].params.at(-1), 'machine');
+  assert.equal(res.body.tote.inbound_source, 'machine');
+});
+test('a tote added by hand is labelled manual and starts inbound-ready', async () => {
+  const h = harness('offloaded-to-clean');
+  const res = await h.call('post /api/totes', { tote_id: 'T001', tote_kg: 32, ice_kg: 40, water_kg: 100, raw_kg: 172, source: 'manual' });
+  assert.equal(res.statusCode, 201);
+  assert.deepEqual([...h.writes[0].params.slice(-2)], ['inbound-ready', 'manual']);
+});
+test('an unknown inbound source is refused', async () => {
+  const h = harness('offloaded-to-clean');
+  assert.equal((await h.call('post /api/totes', { tote_id: 'T001', source: 'dashboard' })).statusCode, 400);
+  assert.equal(h.writes.length, 0);
+});
+test('adding by hand still refuses a tote with an unfinished cycle', async () => {
+  const h = harness('product-linked');
+  assert.equal((await h.call('post /api/totes', { tote_id: 'T001', source: 'manual' })).statusCode, 409);
+  assert.equal(h.writes.length, 0);
+});
+test('inbound check reports the open cycle and the last empty weight', async () => {
+  const open = await harness('product-linked').call('get /api/totes/:id/inbound-check');
+  assert.equal(open.body.asset_status, 'active');
+  assert.deepEqual([open.body.open_cycle.record_id, open.body.open_cycle.status], [1, 'product-linked']);
+  assert.equal(open.body.last_tote_kg, 10);
+  const free = await harness('offloaded-to-clean').call('get /api/totes/:id/inbound-check');
+  assert.equal(free.body.open_cycle, null);
+});
+test('inbound check is a public route', () => {
+  const source = fs.readFileSync(require.resolve('../index'), 'utf8');
+  const start = source.indexOf('PUBLIC_API_ROUTES');
+  const routes = vm.runInNewContext(source.slice(source.indexOf('[', start), source.indexOf('];', start) + 1));
+  assert.ok(routes.some(([method, re]) => method === 'GET' && re.test('/totes/T014/inbound-check')));
+  assert.ok(!routes.some(([method, re]) => method === 'GET' && re.test('/totes/T014/inbound-check/x')));
 });

@@ -142,8 +142,9 @@ function handleInnerData(data) {
     fetchHistory();
   }
   if (data.type === 'tote_created') {
-    showToast('Tote ' + data.toteId + ' guardado — ' + data.tote_kg + ' kg', 'success');
-    logEvent('success', 'Tote ' + data.toteId + ' created: ' + data.tote_kg + 'kg');
+    const byHand = data.inbound_source === 'manual' ? ' (added by hand)' : '';
+    showToast('Tote ' + data.toteId + ' guardado — ' + data.tote_kg + ' kg' + byHand, 'success');
+    logEvent('success', 'Tote ' + data.toteId + ' created: ' + data.tote_kg + 'kg' + byHand);
     fetchHistory();
   }
   if (data.type === 'error') {
@@ -518,8 +519,10 @@ function renderHistoryInbound(allTotes) {
     return;
   }
   dom.historyBody.innerHTML = rows.map(function(t) {
+    // Tag cycles added by hand on this page instead of by the machine.
+    const manual = t.inbound_source === 'manual' ? ' <span class="source-tag" title="Added by hand on the inbound page">manual</span>' : '';
     return '<tr>' +
-      '<td class="history-tote-id">' + (t.tote_id || '—') + '</td>' +
+      '<td class="history-tote-id">' + (t.tote_id || '—') + manual + '</td>' +
       '<td>' + fmtKg(t.tote_kg) + '</td>' +
       '<td>' + fmtKg(t.ice_kg) + '</td>' +
       '<td>' + fmtKg(t.water_kg) + '</td>' +

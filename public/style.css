@@ -626,6 +626,7 @@ body {
 }
 .capture-lookup.ok    { color: var(--success); }
 .capture-lookup.error { color: var(--danger); }
+.capture-total { font-size: 0.85rem; font-weight: 600; color: var(--text-2); min-height: 1.1em; }
 .capture-feedback { min-height: 1.2em; font-size: 0.88rem; font-weight: 600; }
 .capture-feedback.ok    { color: var(--success); }
 .capture-feedback.error { color: var(--danger); }
