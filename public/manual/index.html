@@ -144,6 +144,7 @@ code { font: 500 .88em var(--mono); }
 kbd { font: 600 .82em var(--mono); display: inline-block; min-width: 1.9em; text-align: center; padding: .08em .45em; border-radius: 5px; background: var(--key); border: 1px solid var(--key-edge); border-bottom-width: 3px; color: var(--ink); white-space: nowrap; line-height: 1.5; }
 /* what the station screen says, word for word */
 .scr { font: 600 .8em/1.5 var(--mono); padding: .1em .5em; border-radius: 4px; background: var(--key); border: 1px solid var(--key-edge); color: var(--ink); white-space: nowrap; }
+.scr.msg { white-space: normal; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 /* a status in the database */
 .pill { font: 600 .76em/1 var(--mono); padding: .32em .65em; border-radius: 999px; background: var(--c); color: var(--on-pill); white-space: nowrap; display: inline-block; vertical-align: .08em; }
 /* a button on the cabinet */
@@ -412,8 +413,8 @@ button.push:active { transform: translateY(3px); box-shadow: 0 1px 0 #7d878d, 0 
     <div>
       <h4>At the station</h4>
       <ol>
-        <li><a href="#inbound" data-k="inbound fill empty tote ice water"><span class="n">07</span>Inbound: fill</a>
-          <ul class="topics"><li><a href="#inbound-steps">Step by step</a></li><li><a href="#inbound-dd">Do and don't</a></li></ul></li>
+        <li><a href="#inbound" data-k="inbound fill empty tote ice water add by hand manual early id"><span class="n">07</span>Inbound: fill</a>
+          <ul class="topics"><li><a href="#inbound-steps">Step by step</a></li><li><a href="#inbound-hand">Add a tote by hand</a></li><li><a href="#inbound-dd">Do and don't</a></li></ul></li>
         <li><a href="#link" data-k="link line product destination f1 f2a f2b f2c"><span class="n">08</span>Link to a line</a>
           <ul class="topics"><li><a href="#link-steps">Step by step</a></li></ul></li>
         <li><a href="#outbound" data-k="outbound fish weight water ice release manual capture hand"><span class="n">09</span>Outbound: top up</a>
@@ -449,8 +450,8 @@ button.push:active { transform: translateY(3px); box-shadow: 0 1px 0 #7d878d, 0 
         <li><a href="#settings" data-k="targets settings min weight tail learn"><span class="n">17</span>Targets &amp; settings</a>
           <ul class="topics"><li><a href="#settings-change">Change a target</a></li><li><a href="#settings-tail">The learned ice tail</a></li></ul></li>
         <li><a href="#manual" data-k="manual mode auto selector ice start water start"><span class="n">18</span>Manual mode</a></li>
-        <li><a href="#readers" data-k="cameras qr reader bluetooth ble raspberry fresh ttl pi swap reconnect"><span class="n">19</span>Cameras &amp; QR readers</a>
-          <ul class="topics"><li><a href="#readers-list">Which camera talks to what</a></li><li><a href="#readers-link">Camera and station keep in touch</a></li><li><a href="#readers-fresh">Only a label in view</a></li></ul></li>
+        <li><a href="#readers" data-k="cameras qr reader bluetooth ble raspberry fresh ttl pi swap reconnect early ask three times"><span class="n">19</span>Cameras &amp; QR readers</a>
+          <ul class="topics"><li><a href="#readers-list">Which camera talks to what</a></li><li><a href="#readers-ask">When Inbound asks for the ID</a></li><li><a href="#readers-link">Camera and station keep in touch</a></li><li><a href="#readers-fresh">Only a label in view</a></li></ul></li>
         <li><a href="#override" data-k="override status stuck wrong stage move back skip reason manage fix"><span class="n">20</span>Fix a tote's status</a>
           <ul class="topics"><li><a href="#override-steps">Step by step</a></li><li><a href="#override-rules">The rules</a></li></ul></li>
         <li><a href="#access" data-k="accounts users passwords manager operator"><span class="n">21</span>Accounts</a></li>
@@ -499,7 +500,7 @@ button.push:active { transform: translateY(3px); box-shadow: 0 1px 0 #7d878d, 0 
   <div class="tbl"><table>
     <thead><tr><th>Status</th><th>Set by</th><th>It means</th></tr></thead>
     <tbody>
-      <tr><td><span class="pill" style="--c:var(--s-in)">inbound-ready</span></td><td>Inbound station</td><td>Filled with ice and water.</td></tr>
+      <tr><td><span class="pill" style="--c:var(--s-in)">inbound-ready</span></td><td>Inbound station, or <a href="#inbound-hand">Add tote by hand</a></td><td>Filled with ice and water.</td></tr>
       <tr><td><span class="pill" style="--c:var(--s-link)">product-linked</span></td><td>Link page</td><td>Has a product line and a destination.</td></tr>
       <tr><td><span class="pill" style="--c:var(--s-out)">outbound-ready</span></td><td>Outbound station, or <a href="#outbound-manual">Manual capture</a></td><td>Fish weighed, water and ice added.</td></tr>
       <tr><td><span class="pill" style="--c:var(--s-transit)">in-transit</span></td><td>Door camera</td><td>Left through the door; the forklift has its destination.</td></tr>
@@ -617,11 +618,11 @@ button.push:active { transform: translateY(3px); box-shadow: 0 1px 0 #7d878d, 0 
     <thead><tr><th>Screen</th><th>What happens</th><th>Need ID</th><th>You</th></tr></thead>
     <tbody>
       <tr><td><span class="scr">IDLE</span></td><td>Waiting for a tote and START.</td><td>Off</td><td>Place the tote, press START.</td></tr>
-      <tr><td><span class="scr">DISPENSING_ICE</span></td><td>The screw turns. It stops a few kilos early on purpose.</td><td>Fast</td><td>Watch. START pauses.</td></tr>
+      <tr><td><span class="scr">DISPENSING_ICE</span></td><td>The screw turns. It stops a few kilos early on purpose. Inbound also asks the camera for the tote ID.</td><td>Fast</td><td>Watch. START pauses.</td></tr>
       <tr><td><span class="scr">SETTLING_ICE</span></td><td>8 s for the last ice to land, then the ice weight is saved.</td><td>Medium</td><td>Hands off.</td></tr>
-      <tr><td><span class="scr">DISPENSING_WATER</span></td><td>Water valve open until the target weight.</td><td>Fast</td><td>Watch. START pauses.</td></tr>
+      <tr><td><span class="scr">DISPENSING_WATER</span></td><td>Water valve open until the target weight. Inbound asks the camera again if it still has no ID.</td><td>Fast</td><td>Watch. START pauses.</td></tr>
       <tr><td><span class="scr">SETTLING_WATER</span></td><td>8 s for the water to calm, then the water weight is saved.</td><td>Medium</td><td>Hands off.</td></tr>
-      <tr><td><span class="scr">WAITING_TOTE_ID</span></td><td>Asks the camera for the QR every 3 s.</td><td>Slow</td><td>Label facing the camera.</td></tr>
+      <tr><td><span class="scr">WAITING_TOTE_ID</span></td><td>Asks the camera for the QR every 3 s. Inbound skips it when the camera already gave the ID.</td><td>Slow</td><td>Label facing the camera.</td></tr>
       <tr><td><span class="scr">COMPLETED</span></td><td>Record sent to the server, then back to IDLE.</td><td>Solid</td><td>Check History &amp; Log.</td></tr>
     </tbody>
   </table></div>
@@ -709,7 +710,10 @@ button.push:active { transform: translateY(3px); box-shadow: 0 1px 0 #7d878d, 0 
   <ul class="tries">
     <li>Press <span class="btn b-start">Start</span> while ice pours: it <b>pauses</b>. Press again to resume.</li>
     <li>Press <span class="btn b-start">Start</span> while it settles: nothing happens, on purpose.</li>
-    <li>Turn the label away at <span class="scr">WAITING_TOTE_ID</span>: the camera answers <span class="scr">NO_QR</span>.</li>
+    <li>On Inbound, the ID is read while the ice pours and the cycle never stops at <span class="scr">WAITING_TOTE_ID</span>.</li>
+    <li>Turn the label away before START and back while the ice settles: the ask when the water starts reads it.</li>
+    <li>Keep the label away to the end: the station waits at <span class="scr">WAITING_TOTE_ID</span> and the camera answers <span class="scr">NO_QR</span>.</li>
+    <li>Press <span class="btn b-stop">Stop</span> after the ID was read, then START without moving the tote: the camera won't hand the same label over again.</li>
     <li>Disconnect the camera: the Ready lamp starts blinking.</li>
     <li>Press <span class="btn b-stop">Stop</span> mid-cycle: triple flash, nothing saved.</li>
     <li>Switch to Outbound: water comes first, and the fish weight appears at the end.</li>
@@ -724,16 +728,39 @@ button.push:active { transform: translateY(3px); box-shadow: 0 1px 0 #7d878d, 0 
   <h3 id="inbound-steps">Step by step</h3>
   <ol class="steps">
     <li><div><b class="t">Roll the empty tote onto the scale</b><span class="d">Centered under the spout, label facing the camera. Wait for a steady weight over 5 kg.</span><span class="see"><span class="scr">IDLE — READY</span></span></div></li>
-    <li><div><b class="t">Press <span class="btn b-start">Start</span> once</b><span class="d">The tote's own weight is saved and the scale is zeroed. Ice starts.</span><span class="see"><span class="scr">DISPENSING_ICE</span></span></div></li>
+    <li><div><b class="t">Press <span class="btn b-start">Start</span> once</b><span class="d">The tote's own weight is saved and the scale is zeroed. Ice starts, and the station asks the camera for the tote ID. The Tote ID shows on the screen once it is read.</span><span class="see"><span class="scr">DISPENSING_ICE</span></span></div></li>
     <li><div><b class="t">Let the ice settle</b><span class="d">The screw stops a few kilos early; the rest lands within 8 seconds.</span><span class="see"><span class="scr">SETTLING_ICE</span></span></div></li>
-    <li><div><b class="t">Water fills, then settles</b><span class="d">The scale is zeroed again, so the water is weighed on its own.</span><span class="see"><span class="scr">DISPENSING_WATER</span><span class="arr">→</span><span class="scr">SETTLING_WATER</span></span></div></li>
-    <li><div><b class="t">The camera reads the QR</b><span class="d">Nothing to press. If it waits, turn the tote so the label faces the camera.</span><span class="see"><span class="scr">WAITING_TOTE_ID</span></span></div></li>
+    <li><div><b class="t">Water fills, then settles</b><span class="d">The scale is zeroed again, so the water is weighed on its own. No ID yet? The station asks the camera once more.</span><span class="see"><span class="scr">DISPENSING_WATER</span><span class="arr">→</span><span class="scr">SETTLING_WATER</span></span></div></li>
+    <li><div><b class="t">The tote ID is used</b><span class="d">Read during the ice or the water? The cycle completes at once. If not, the station waits and asks every 3 s: turn the tote so the label faces the camera, or scan or type it on the phone.</span><span class="see"><span class="scr">WAITING_TOTE_ID</span><span class="arr">only if no ID yet</span></span></div></li>
     <li><div><b class="t">Check, then roll it out</b><span class="d">The record appears in <i>History &amp; Log</i>.</span><span class="see"><span class="scr">COMPLETED</span><span class="arr">→</span><span class="scr">IDLE</span></span></div></li>
   </ol>
+  <h3 id="inbound-hand">Add a tote by hand</h3>
+  <p>When a tote got its ice and water <b>by hand</b> instead of with the machine, add it on the Inbound screen so it still has its record. It becomes <span class="pill" style="--c:var(--s-in)">inbound-ready</span>, the same as after a machine cycle, and goes on to <a href="#link">linking</a>.</p>
+  <div class="split">
+    <ol class="steps">
+      <li><div><b class="t">Press <i>Add tote by hand</i></b><span class="d">On the Inbound screen, below the status card.</span></div></li>
+      <li><div><b class="t">Type the tote number</b><span class="d"><code>14</code>, <code>t14</code> or <code>T014</code> all work. Wait for the line under the box: <b>green</b> says the tote is free; <b>red</b> says why it can't be added.</span></div></li>
+      <li><div><b class="t">Check the empty tote weight</b><span class="d">It is filled in from the tote's last trip. Change it if you weighed it today. The fish weight at Outbound depends on it.</span></div></li>
+      <li><div><b class="t">Type the ice and the water you put in</b><span class="d">In kilos, whole numbers only. The screen shows the total the scale should read.</span></div></li>
+      <li><div><b class="t">Press <i>Add tote</i></b><span class="d">You see <span class="scr msg">Added: T014 · empty 32 kg · ice 40 kg · water 100 kg.</span> The tote shows in <i>History &amp; Log</i> with a <b>manual</b> tag.</span></div></li>
+    </ol>
+    <figure><div class="shot"><img src="img/scr-add-tote.jpg" width="780" height="1126" loading="lazy" decoding="async" alt="Add tote by hand form on the Inbound screen with tote T014, 32 kg empty, 40 kg of ice and 100 kg of water"></div><figcaption>Green line: the tote is free. The empty weight came from its last trip.</figcaption></figure>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Red message under the tote</th><th>Do</th></tr></thead>
+    <tbody>
+      <tr><td><i>is not in the tote inventory. Check the number.</i></td><td>Read the label again. Still red? Call the supervisor.</td></tr>
+      <tr><td><i>is in maintenance (or retired) and cannot be used.</i></td><td>Use another tote. The supervisor manages the inventory in the app.</td></tr>
+      <tr><td><i>has not finished its last cycle.</i></td><td>Its last trip was never closed. Finish the missing scan if it really happened, or ask a manager to <a href="#override">fix its status</a>.</td></tr>
+      <tr><td><i>is being filled by the machine right now.</i></td><td>Don't add it: let the machine finish its cycle.</td></tr>
+      <tr><td><i>Use whole kilos, 0 or more.</i></td><td>Remove decimals or the minus sign.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note rule"><p>Add a tote by hand only when it really was filled by hand. If the machine can run the cycle, run the cycle: it weighs everything itself.</p></div>
   <h3 id="inbound-dd">Do and don't</h3>
   <div class="dd">
-    <div class="y"><h4>Do</h4><ul><li>Start with an empty, clean tote.</li><li>Keep the label facing the camera.</li><li>Wait for <span class="scr">COMPLETED</span> before moving it.</li></ul></div>
-    <div class="x"><h4>Don't</h4><ul><li>Touch the tote while it settles.</li><li>Fill a tote by hand and send it on: it has no record.</li><li>Leave a tote at the station without running its cycle.</li></ul></div>
+    <div class="y"><h4>Do</h4><ul><li>Start with an empty, clean tote.</li><li>Keep the label facing the camera from the start: the ID is read while the ice pours.</li><li>Wait for <span class="scr">COMPLETED</span> before moving it.</li></ul></div>
+    <div class="x"><h4>Don't</h4><ul><li>Touch the tote while it settles.</li><li>Fill a tote by hand and send it on without <a href="#inbound-hand">adding it</a>: it has no record.</li><li>Leave a tote at the station without running its cycle.</li></ul></div>
   </div>
 </section>
 
@@ -884,11 +911,12 @@ button.push:active { transform: translateY(3px); box-shadow: 0 1px 0 #7d878d, 0 
     <figure><div class="shot"><img src="img/scr-viewer.jpg" width="432" height="326" loading="lazy" decoding="async" alt="Tote viewer page"></div><figcaption><b>Tote Viewer</b> (<code>/viewer.html</code>). Scan any tote to see its trip.</figcaption></figure>
   </div>
   <div class="tbl"><table>
-    <thead><tr><th>Tag next to <i>Ice Out</i></th><th>Where the Outbound ice and water came from</th></tr></thead>
+    <thead><tr><th>Tag</th><th>Next to</th><th>Where the ice and water came from</th></tr></thead>
     <tbody>
-      <tr><td>no tag</td><td>The Outbound station weighed them.</td></tr>
-      <tr><td><b>manual</b></td><td>Typed on the Outbound screen with <a href="#outbound-manual">Manual capture</a>.</td></tr>
-      <tr><td><b>edited</b></td><td>Changed afterwards from the app.</td></tr>
+      <tr><td>no tag</td><td><i>Ice In</i>, <i>Ice Out</i></td><td>The station weighed them.</td></tr>
+      <tr><td><b>manual</b></td><td><i>Ice In</i></td><td>Added on the Inbound screen with <a href="#inbound-hand">Add tote by hand</a>.</td></tr>
+      <tr><td><b>manual</b></td><td><i>Ice Out</i></td><td>Typed on the Outbound screen with <a href="#outbound-manual">Manual capture</a>.</td></tr>
+      <tr><td><b>edited</b></td><td><i>Ice Out</i></td><td>Changed afterwards from the app.</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -900,7 +928,7 @@ button.push:active { transform: translateY(3px); box-shadow: 0 1px 0 #7d878d, 0 
   <h3 id="problems-lamp">Lamps and screen</h3>
   <div class="probs">
     <article class="prob"><h4>START does nothing</h4><dl><dt>Why</dt><dd>Not <span class="scr">IDLE</span>, or the tote reads 5 kg or less. While settling or waiting for the QR, START is ignored on purpose.</dd><dt>Do</dt><dd>Read the screen. Settling: wait. Waiting for QR: show the label.</dd><dt>Call</dt><dd>IDLE, right weight, still nothing.</dd></dl></article>
-    <article class="prob"><h4>Stuck on <span class="scr">WAITING_TOTE_ID</span></h4><dl><dt>Why</dt><dd>The camera can't see the label, or the Ready lamp is blinking.</dd><dt>Do</dt><dd>Turn the tote, wipe label and lens. Last resort: type the ID on the screen.</dd><dt>Call</dt><dd>Label unreadable, or Ready blinks over a minute.</dd></dl></article>
+    <article class="prob"><h4>Stuck on <span class="scr">WAITING_TOTE_ID</span></h4><dl><dt>Why</dt><dd>The camera can't see the label, or the Ready lamp is blinking. On Inbound also after STOP and a new START with the tote not moved: the camera already handed that label over.</dd><dt>Do</dt><dd>Turn the tote, wipe label and lens. Last resort: type the ID on the screen.</dd><dt>Call</dt><dd>Label unreadable, or Ready blinks over a minute.</dd></dl></article>
     <article class="prob"><h4>Need ID gives a triple flash</h4><dl><dt>Why</dt><dd>STOP was pressed, or the controller found an error.</dd><dt>Do</dt><dd>Check auger and water are off. Look at tote and scale before restarting.</dd><dt>Call</dt><dd>You don't know why, or it repeats.</dd></dl></article>
     <article class="prob"><h4>Red dot: Server or Machine</h4><dl><dt>Why</dt><dd>The page or the cabinet lost the network.</dd><dt>Do</dt><dd>Wait 30 s; it reconnects by itself. Don't start a new tote meanwhile.</dd><dt>Call</dt><dd>Still red, or other stations are red too.</dd></dl></article>
     <article class="prob"><h4>Ready lamp keeps blinking</h4><dl><dt>Why</dt><dd>The station lost its QR camera, or the camera box was just restarted or swapped.</dd><dt>Do</dt><dd>Wait a minute: the station finds its camera again by itself. Check the camera box has power.</dd><dt>Call</dt><dd>Still blinking after two minutes.</dd></dl></article>
@@ -916,6 +944,7 @@ button.push:active { transform: translateY(3px); box-shadow: 0 1px 0 #7d878d, 0 
     <article class="prob"><h4>The screen shows the wrong Tote ID</h4><dl><dt>Why</dt><dd>Another tote's label was in view of the camera.</dd><dt>Do</dt><dd>Don't send it on. Write down the real ID and the one on screen.</dd><dt>Call</dt><dd>Always. The supervisor fixes the record.</dd></dl></article>
     <article class="prob"><h4>Inbound says "already active"</h4><dl><dt>Why</dt><dd>The tote's last trip never reached <span class="pill" style="--c:var(--s-clean)">offloaded-to-clean</span>.</dd><dt>Do</dt><dd>Find it in the Viewer and finish the missing scan, if it really happened.</dd><dt>Call</dt><dd>The tote is empty but the record says otherwise.</dd></dl></article>
     <article class="prob"><h4>Outbound refuses a tote</h4><dl><dt>Why</dt><dd>No Inbound, no line linked, or no destination.</dd><dt>Do</dt><dd><a href="#link">Link it</a> and try again.</dd><dt>Call</dt><dd>Everything looks right and it's still refused.</dd></dl></article>
+    <article class="prob"><h4>Add tote by hand shows a red line</h4><dl><dt>Why</dt><dd>Unknown number, tote in maintenance, its last trip not closed, or the machine is filling it.</dd><dt>Do</dt><dd>Read the message and follow the <a href="#inbound-hand">table</a>. Don't add it until the line is green.</dd><dt>Call</dt><dd>The tote is free and still refused.</dd></dl></article>
     <article class="prob"><h4>Manual capture shows a red line</h4><dl><dt>Why</dt><dd>The tote has no Inbound record, no line or destination, or it already left Outbound.</dd><dt>Do</dt><dd>Read the message and follow the <a href="#outbound-manual">table</a>. Don't save until the line is green.</dd><dt>Call</dt><dd>The tote is linked and still refused.</dd></dl></article>
     <article class="prob"><h4>A tote is at the wrong stage</h4><dl><dt>Why</dt><dd>A station or camera missed it, for example the door camera didn't read the label.</dd><dt>Do</dt><dd>Don't scan it somewhere it isn't. Tell the supervisor where the tote really is.</dd><dt>Call</dt><dd>Always. A manager <a href="#override">fixes its status</a>.</dd></dl></article>
     <article class="prob"><h4>The cycle finished but the record isn't in the app</h4><dl><dt>Why</dt><dd>The network dropped. The station keeps up to 24 records and sends them when it reconnects.</dd><dt>Do</dt><dd>Wait a minute and refresh. Keep working; the station keeps them even through a power cut.</dd><dt>Call</dt><dd>Still missing after the dots are green again.</dd></dl></article>
@@ -952,7 +981,7 @@ button.push:active { transform: translateY(3px); box-shadow: 0 1px 0 #7d878d, 0 
   <h3 id="dodont-examples">Real examples</h3>
   <div class="ex">
     <article style="--c:var(--ok)"><span class="v">Right</span><h4>Tote T001, 3 Nov</h4><p>Inbound 43 kg ice and 106 kg water, linked to Hybrid → F2B, 210 kg of fish at Outbound, driven to F2B, received and offloaded. Every step on the record.</p></article>
-    <article style="--c:var(--signal)"><span class="v">Wrong</span><h4>A tote filled by hand, 17 Nov</h4><p>The camera read its QR but its cycle never ran. Twenty minutes later the next tote got the old tote's ID. The Outbound camera now hands over only a label it can see right now. Still: never leave a hand-filled tote at the station.</p></article>
+    <article style="--c:var(--signal)"><span class="v">Wrong</span><h4>A tote filled by hand, 17 Nov</h4><p>The camera read its QR but its cycle never ran. Twenty minutes later the next tote got the old tote's ID. The Outbound camera now hands over only a label it can see right now. Still: never leave a hand-filled tote at the station, and <a href="#inbound-hand">add it by hand</a> on the screen.</p></article>
     <article style="--c:var(--signal)"><span class="v">Wrong</span><h4>Lifted before the door read it</h4><p>The forklift shows <span class="scr">Tote not scanned</span> and has no destination. Let the tote pass the door camera first.</p></article>
     <article style="--c:var(--signal)"><span class="v">Wrong</span><h4>Offload scanned too early</h4><p>The tote looks finished while it's still full on the floor, and its next trip can start on the wrong record. Offload only when it's empty.</p></article>
   </div>
@@ -963,7 +992,7 @@ button.push:active { transform: translateY(3px); box-shadow: 0 1px 0 #7d878d, 0 
   <h2><span class="n">16</span>Cheat sheet</h2>
   <p>Print from the browser menu and stick one card next to each station. Each card prints on its own page.</p>
   <div class="sheets">
-    <div class="sheet"><header><b>Inbound</b><span class="pill" style="--c:var(--s-in)">inbound-ready</span></header><ol><li>Two green dots, Ready lamp on.</li><li>Empty tote centered, label to camera.</li><li><b>START</b> once.</li><li>Ice → settle → water → settle. Hands off.</li><li>Camera reads the QR.</li><li><b>COMPLETED</b> → roll out.</li></ol><div class="stopcall"><b>Stop and call</b> if the Tote ID is wrong, the weight jumps, or Need ID triple-flashes.</div></div>
+    <div class="sheet"><header><b>Inbound</b><span class="pill" style="--c:var(--s-in)">inbound-ready</span></header><ol><li>Two green dots, Ready lamp on.</li><li>Empty tote centered, label to camera.</li><li><b>START</b> once.</li><li>Ice → settle → water → settle. Hands off.</li><li>Camera reads the QR, usually while the ice pours.</li><li><b>COMPLETED</b> → roll out.</li><li>Filled by hand? <b>Add tote by hand</b> on the screen.</li></ol><div class="stopcall"><b>Stop and call</b> if the Tote ID is wrong, the weight jumps, or Need ID triple-flashes.</div></div>
     <div class="sheet"><header><b>Outbound</b><span class="pill" style="--c:var(--s-out)">outbound-ready</span></header><ol><li>Tote linked to a line.</li><li>Loaded tote centered, label to camera.</li><li><b>START</b> once.</li><li>Water → settle → ice → settle. Hands off.</li><li>Camera reads QR, fish weight shows.</li><li><b>COMPLETED</b> → Release → conveyor.</li><li>Filled by hand? <b>Manual capture</b> on the screen.</li></ol><div class="stopcall"><b>Stop and call</b> if the fish weight is impossible or the tote is refused twice.</div></div>
     <div class="sheet"><header><b>Packing</b><span class="pill" style="--c:var(--s-clean)">offloaded-to-clean</span></header><ol><li>Tote arrives → scan on <b>Receiver</b>.</li><li>Unload the fish.</li><li>Empty tote → scan on <b>Offload</b>.</li><li>Send it to cleaning.</li></ol><div class="stopcall"><b>Never</b> offload a tote that still has fish in it.</div></div>
   </div>
@@ -1000,7 +1029,7 @@ button.push:active { transform: translateY(3px); box-shadow: 0 1px 0 #7d878d, 0 
       <li><div><b class="t">Turn the selector to <i>Manual</i></b><span class="d">On the small manual box.</span></div></li>
       <li><div><b class="t">Dose with <span class="btn b-man">Ice</span> and <span class="btn b-man">Water</span> Start / Stop</b><span class="d">Watch the Z601 the whole time. Ice keeps falling a few kilos after you stop.</span></div></li>
       <li><div><b class="t">Back to <i>Auto</i></b><span class="d">Before the next tote.</span></div></li>
-      <li><div><b class="t">Fix the record</b><span class="d">At Outbound, save the ice and water with <a href="#outbound-manual">Manual capture</a>. At Inbound, run the tote's cycle or fix it in the app.</span></div></li>
+      <li><div><b class="t">Fix the record</b><span class="d">At Outbound, save the ice and water with <a href="#outbound-manual">Manual capture</a>. At Inbound, add it with <a href="#inbound-hand">Add tote by hand</a>.</span></div></li>
     </ol>
     <figure><div class="shot"><img src="img/real-cab-manual.jpg" width="750" height="1000" loading="lazy" decoding="async" alt="Manual control box with Auto/Manual selector and Ice and Water start and stop buttons"></div><figcaption>Auto/Manual selector, Ice Start/Stop, Water Start/Stop.</figcaption></figure>
   </div>
@@ -1017,6 +1046,15 @@ button.push:active { transform: translateY(3px); box-shadow: 0 1px 0 #7d878d, 0 
     <tr><td>Outbound</td><td>Outbound cabinet, Bluetooth</td><td><code>QR-Reader-OUT</code></td></tr>
     <tr><td>Door</td><td>Door unit by cable, forklifts by radio</td><td>Marks <span class="pill" style="--c:var(--s-transit)">in-transit</span></td></tr>
   </tbody></table></div>
+  <h3 id="readers-ask">When Inbound asks for the ID</h3>
+  <p>Since 26 Dec 2026 (station firmware <code>net-2.0.10</code>) the Inbound station asks its camera up to three times per cycle, so it no longer waits for the label at the end. Outbound still asks only at the end.</p>
+  <div class="tbl"><table><thead><tr><th>When</th><th>Asks</th></tr></thead><tbody>
+    <tr><td>While the ice pours</td><td>Once</td></tr>
+    <tr><td>While the water pours</td><td>Once, only if the first ask got no ID</td></tr>
+    <tr><td><span class="scr">WAITING_TOTE_ID</span></td><td>Every 3 s, only if it still has no ID</td></tr>
+  </tbody></table></div>
+  <p>An ID read early shows on the screen straight away and is used at the end; ice and water are still weighed and saved first. START, STOP and a cancel throw it away, so it never passes to the next tote. Each early read is logged as <code>qr_early</code> in <code>/api/stations/health</code>.</p>
+  <div class="note tip"><p>After a STOP, the camera hands a label over again only once it has been out of view for about a second. If a new cycle waits at <span class="scr">WAITING_TOTE_ID</span> with the same tote, turn it briefly or type the ID.</p></div>
   <h3 id="readers-link">Camera and station keep in touch</h3>
   <p>The station and its camera check each other every few seconds. If the link goes quiet, both drop it and connect again by themselves; the Ready lamp blinks meanwhile. A station that loses the server keeps its finished records, up to 24, and sends them when the network is back.</p>
   <div class="note tip"><p>A camera box can be swapped for another Raspberry Pi with the same SD card. The station finds the new one by itself within a minute or two; nothing changes on the station. The Inbound camera moved to a Raspberry Pi 3B+ on 25 Nov 2026 this way.</p></div>
@@ -1208,7 +1246,7 @@ button.push:active { transform: translateY(3px); box-shadow: 0 1px 0 #7d878d, 0 
     { g: 1, id: "off", n: "Off", s: "Idle, ready", st: "IDLE", f: function () { return 0; }, m: "Nothing is running. The station is ready for a tote.", d: "Place the tote, then press START.", tm: "Always off." },
     { g: 1, id: "fast", n: "Fast blink", s: "Ice or water flowing", st: "DISPENSING_ICE / _WATER", f: function (t) { return t % 2; }, m: "The screw or the water valve is running.", d: "Keep the tote still. START pauses if you need to.", tm: "250 ms on, 250 ms off." },
     { g: 1, id: "med", n: "Medium blink", s: "Settling, hands off", st: "SETTLING_ICE / _WATER", f: function (t) { return t % 4 < 2; }, m: "Pouring stopped. The last ice or water lands for 8 s, then the weight is saved.", d: "Hands off the tote and the scale.", tm: "500 ms on, 500 ms off." },
-    { g: 1, id: "slow", n: "Slow blink", s: "Waiting for the QR", st: "WAITING_TOTE_ID", f: function (t) { return t % 8 < 4; }, m: "Filling is done. The station asks the camera for the label every 3 s.", d: "Make sure the label faces the camera.", tm: "1 s on, 1 s off." },
+    { g: 1, id: "slow", n: "Slow blink", s: "Waiting for the QR", st: "WAITING_TOTE_ID", f: function (t) { return t % 8 < 4; }, m: "Filling is done and the camera has not given the ID yet. The station asks for the label every 3 s.", d: "Make sure the label faces the camera.", tm: "1 s on, 1 s off." },
     { g: 1, id: "pause", n: "Short flash", s: "Paused", st: "PAUSED", f: function (t) { return t % 12 < 2; }, m: "START was pressed while ice or water was flowing.", d: "Fix what's wrong, then press START to continue.", tm: "500 ms on, 2.5 s off." },
     { g: 1, id: "solid", n: "Solid on", s: "Completed", st: "COMPLETED", f: function () { return 1; }, m: "The record went to the server. Back to idle in about a second.", d: "Check History & Log, then move the tote.", tm: "On." },
     { g: 1, id: "err", n: "Triple flash", s: "Canceled or error", st: "CANCELED / ERROR", f: function (t) { var p = t % 20; return p < 6 && p % 2 === 0; }, m: "STOP was pressed, or the controller found an error. Nothing was saved.", d: "Check the screw and water are off. Look at tote and scale before restarting.", tm: "Three 250 ms flashes, repeating every 5 s." },
@@ -1268,7 +1306,7 @@ button.push:active { transform: translateY(3px); box-shadow: 0 1px 0 #7d878d, 0 
   };
   var RATE = { ice: 2.2, water: 6 }, TAIL = 9, SETTLE = 8, MIN = 5;
   function $(id) { return document.getElementById(id); }
-  var S = { stn: "in", spd: 2, tote: false, label: true, cam: true, st: "IDLE", phase: 0, paused: null, ice: 0, water: 0, tare: 0, settle: 0, stopAt: 0, tailStart: 0, ask: 0, simT: 0, doneT: 0, cancelT: 0, idn: 14, id: "", done: false };
+  var S = { stn: "in", spd: 2, tote: false, label: true, cam: true, st: "IDLE", phase: 0, paused: null, ice: 0, water: 0, tare: 0, settle: 0, stopAt: 0, tailStart: 0, ask: 0, simT: 0, doneT: 0, cancelT: 0, idn: 14, id: "", done: false, early: "", asked: [false, false], handed: false };
   function cfg() { return CFG[S.stn]; }
   function gross() { if (!S.tote) return 0; var c = cfg(); return c.tote + c.fish + c.pre + S.ice + S.water; }
   function mat() { return cfg().order[S.phase]; }
@@ -1281,6 +1319,15 @@ button.push:active { transform: translateY(3px); box-shadow: 0 1px 0 #7d878d, 0 
     logEl.insertBefore(li, logEl.firstChild); logEl.scrollTop = 0;
     while (logEl.children.length > 8) logEl.removeChild(logEl.lastChild);
   }
+  // What the camera answers to one ask: the ID, or why not. A label it already
+  // handed over is not handed again until it leaves view (tote moved or turned).
+  function camAnswer() {
+    if (!S.cam) return { why: "Camera not connected: no answer. The Ready lamp is blinking.", cls: "warn" };
+    if (!S.label) return { why: "Camera answers <span class='scr'>NO_QR</span>: it can't see the label.", cls: "warn" };
+    if (S.handed) return { why: "Camera answers <span class='scr'>NO_QR</span>: it already handed this label over. Turn the tote briefly.", cls: "warn" };
+    S.handed = true;
+    return { id: "T" + String(S.idn).padStart(3, "0") };
+  }
   function startMat() { var m = mat(); S.tare = gross(); S.stopAt = m === "ice" ? cfg().tgt.ice - TAIL : cfg().tgt.water; S.st = m === "ice" ? "DISPENSING_ICE" : "DISPENSING_WATER"; }
   function press(which) {
     if (which === "start") {
@@ -1289,11 +1336,11 @@ button.push:active { transform: translateY(3px); box-shadow: 0 1px 0 #7d878d, 0 
       if (S.st !== "IDLE") { say("START is ignored during <span class='scr'>" + S.st + "</span>, on purpose.", "warn"); return; }
       if (gross() <= MIN) { say("Weight 5 kg or less: START does nothing. Place a tote first.", "warn"); return; }
       if (S.done) { say("This tote is done. On the floor a second START makes a second record. Roll it out first.", "err"); return; }
-      S.phase = 0; S.ice = 0; S.water = 0; S.id = ""; startMat(); say("Tote weight saved, scale zeroed. " + (mat() === "ice" ? "Ice" : "Water") + " starts.");
+      S.phase = 0; S.ice = 0; S.water = 0; S.id = ""; S.early = ""; S.asked = [false, false]; startMat(); say("Tote weight saved, scale zeroed. " + (mat() === "ice" ? "Ice" : "Water") + " starts.");
     } else {
       if (S.st === "IDLE") { say("STOP while idle: nothing to cancel."); return; }
       if (S.st === "CANCELED") return;
-      S.st = "CANCELED"; S.cancelT = 0; S.paused = null; say("STOP: screw and water off, cycle <b>canceled</b>. Nothing is saved.", "err");
+      S.st = "CANCELED"; S.cancelT = 0; S.paused = null; S.early = ""; S.id = ""; say("STOP: screw and water off, cycle <b>canceled</b>. Nothing is saved.", "err");
     }
   }
   $("bStart").addEventListener("click", function () { press("start"); });
@@ -1302,17 +1349,17 @@ button.push:active { transform: translateY(3px); box-shadow: 0 1px 0 #7d878d, 0 
   $("tTote").addEventListener("click", function () {
     var on = !S.tote;
     if (!on && S.st !== "IDLE" && S.st !== "CANCELED") { say("Don't move the tote mid-cycle. Press STOP first if you must.", "err"); return; }
-    S.tote = on; S.done = false; S.ice = 0; S.water = 0; S.id = "";
+    S.tote = on; S.done = false; S.ice = 0; S.water = 0; S.id = ""; S.handed = false;
     if (on) { S.idn++; say(S.stn === "in" ? "Empty tote on the scale, label toward the camera." : "Loaded tote on the scale: 210 kg of fish plus its Inbound ice and water."); } else say("Tote rolled out.");
     renderBtns();
   });
-  $("tLabel").addEventListener("click", function () { S.label = !S.label; this.setAttribute("aria-pressed", S.label ? "true" : "false"); say(S.label ? "Label facing the camera again." : "Label turned away from the camera."); });
+  $("tLabel").addEventListener("click", function () { S.label = !S.label; if (!S.label) S.handed = false; this.setAttribute("aria-pressed", S.label ? "true" : "false"); say(S.label ? "Label facing the camera again." : "Label turned away from the camera."); });
   $("tCam").addEventListener("click", function () { S.cam = !S.cam; this.setAttribute("aria-pressed", S.cam ? "true" : "false"); say(S.cam ? "Camera reconnected. Ready lamp goes solid." : "Camera disconnected. Ready lamp starts blinking.", S.cam ? "" : "warn"); });
   document.querySelectorAll("[data-stn]").forEach(function (b) {
     b.addEventListener("click", function () {
       if (S.st !== "IDLE" && S.st !== "CANCELED") { say("Finish or STOP this cycle before switching station.", "warn"); return; }
       S.stn = b.dataset.stn; document.querySelectorAll("[data-stn]").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-      S.tote = false; S.done = false; S.ice = 0; S.water = 0; S.id = ""; logEl.innerHTML = "";
+      S.tote = false; S.done = false; S.ice = 0; S.water = 0; S.id = ""; S.early = ""; S.handed = false; logEl.innerHTML = "";
       say("Switched to " + cfg().title + ": " + cfg().order.join(" first, then ") + "."); renderBtns();
     });
   });
@@ -1322,7 +1369,15 @@ button.push:active { transform: translateY(3px); box-shadow: 0 1px 0 #7d878d, 0 
     S.simT += dt;
     var st = S.st;
     if (st === "DISPENSING_ICE" || st === "DISPENSING_WATER") {
-      var m = mat(); S[m] = Math.min(S[m] + RATE[m] * dt, S.stopAt + 0.0001);
+      var m = mat();
+      // Inbound (net-2.0.10) asks the camera once per pour while it has no ID.
+      if (S.stn === "in" && !S.early && !S.asked[S.phase] && S.cam) {
+        S.asked[S.phase] = true;
+        var a = camAnswer(), during = m === "ice" ? "while the ice pours" : "while the water pours";
+        if (a.id) { S.early = S.id = a.id; say("Camera read <b>" + a.id + "</b> " + during + ". The station keeps it for the end."); }
+        else say(a.why.replace(":", " " + during + ":") + (S.phase === 0 ? " It asks again during the water." : " It will wait for the label at the end."), "warn");
+      }
+      S[m] = Math.min(S[m] + RATE[m] * dt, S.stopAt + 0.0001);
       if (S[m] >= S.stopAt) { S.settle = 0; S.tailStart = S[m]; S.st = m === "ice" ? "SETTLING_ICE" : "SETTLING_WATER"; say(m === "ice" ? "Screw stops " + TAIL + " kg early. The ice in the chute keeps falling." : "Water reached target. Settling 8 s."); }
     } else if (st === "SETTLING_ICE" || st === "SETTLING_WATER") {
       var m2 = st === "SETTLING_ICE" ? "ice" : "water"; S.settle += dt;
@@ -1330,15 +1385,16 @@ button.push:active { transform: translateY(3px); box-shadow: 0 1px 0 #7d878d, 0 
       if (S.settle >= SETTLE) {
         say((m2 === "ice" ? "Ice" : "Water") + " saved: <b>" + S[m2].toFixed(1) + " kg</b>.");
         if (S.phase === 0) { S.phase = 1; startMat(); say("Scale zeroed again. " + (mat() === "ice" ? "Ice" : "Water") + " starts."); }
-        else { S.st = "WAITING_TOTE_ID"; S.ask = 0; say("Asking the camera for the QR every 3 s."); }
+        else if (S.early) { S.id = S.early; S.early = ""; S.st = "COMPLETED"; S.doneT = 0; say("Using the ID read early: <b>" + S.id + "</b>. No waiting. Record sent to the server."); }
+        else { S.st = "WAITING_TOTE_ID"; S.ask = 0; say("No ID yet. Asking the camera for the QR every 3 s."); }
       }
     } else if (st === "WAITING_TOTE_ID") {
       S.ask += dt;
       if (S.ask >= 3) {
         S.ask = 0;
-        if (!S.cam) say("Camera not connected: no answer. The Ready lamp is blinking.", "warn");
-        else if (!S.label) say("Camera answers <span class='scr'>NO_QR</span>: it can't see the label.", "warn");
-        else { S.id = "T" + String(S.idn).padStart(3, "0"); S.st = "COMPLETED"; S.doneT = 0; say("QR read: <b>" + S.id + "</b>. Record sent to the server" + (S.stn === "out" ? " with 210 kg of fish" : "") + "."); }
+        var a2 = camAnswer();
+        if (!a2.id) say(a2.why, a2.cls);
+        else { S.id = a2.id; S.st = "COMPLETED"; S.doneT = 0; say("QR read: <b>" + S.id + "</b>. Record sent to the server" + (S.stn === "out" ? " with 210 kg of fish" : "") + "."); }
       }
     } else if (st === "COMPLETED") {
       S.doneT += dt; if (S.doneT >= 1.5) { S.st = "IDLE"; S.done = true; say("Back to idle. Check History &amp; Log, then roll the tote out."); }
