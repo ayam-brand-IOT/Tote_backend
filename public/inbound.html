@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tote Inbound - Ice & Water</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#c8102e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Tote">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+   <div class="status-banner">
+      <div class="status-item" id="wsStatus">
+        <span class="status-dot" id="wsDot"></span>
+        <span class="status-text">Server: <span id="wsStatusText">Connecting...</span></span>
+      </div>
+      <div class="status-item" id="esp32Status">
+        <span class="status-dot" id="esp32Dot"></span>
+        <span class="status-text">Machine: <span id="esp32StatusText">Waiting...</span></span>
+      </div>
+    </div>
+  <div class="container">
+    <div class="header">
+      <h1>Tote Inbound</h1>
+      <p>Ice &amp; Water Dispensing Station</p>
+    </div>
+
+    <!-- Primary action: scan, at the top of the card -->
+    <button class="scan-button" id="scanBtn"><span>Scan QR Code</span></button>
+
+    <div class="manual-entry" id="manualEntry">
+      <input type="text" id="manualToteId" placeholder="Or enter Lot # manually..." autocomplete="off" />
+      <button id="manualSendBtn" class="manual-send">Send</button>
+    </div>
+
+    <div id="message"></div>
+
+    <!-- Current status -->
+    <div class="tote-state-card" id="toteStateCard">
+      <div class="state-topline">
+        <span class="state-eyebrow">Current status</span>
+        <span class="state-weight"><span id="weightValue">--</span> <span class="wu">kg</span></span>
+      </div>
+      <div class="state-header">
+        <span class="state-icon" id="stateIcon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+        <span class="state-name" id="stateName">Idle — ready</span>
+      </div>
+      <div class="state-details">
+        <div class="state-detail-item"><span class="detail-label">Tote ID</span><span class="detail-value" id="toteId">--</span></div>
+        <div class="state-detail-item"><span class="detail-label">Ice Dispensed</span><span class="detail-value" id="iceDispensed">-- kg</span></div>
+        <div class="state-detail-item"><span class="detail-label">Water Dispensed</span><span class="detail-value" id="waterDispensed">-- kg</span></div>
+        <div class="state-detail-item"><span class="detail-label">Last Update</span><span class="detail-value" id="lastUpdate">--</span></div>
+      </div>
+      <div class="weight-ts" id="weightTimestamp"></div>
+    </div>
+
+    <!-- Add a tote by hand: a tote filled with ice and water without the machine -->
+    <button type="button" class="ghost-btn capture-open" id="captureOpenBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg> Add tote by hand</button>
+
+    <!-- Secondary actions -->
+    <div class="station-actions">
+      <button type="button" class="ghost-btn" onclick="document.getElementById('activitySheet').classList.add('open')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg> History &amp; Log</button>
+      <button type="button" class="ghost-btn" onclick="document.getElementById('settingsSheet').classList.add('open');if(typeof requestSettings==='function')requestSettings();"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Settings</button>
+    </div>
+
+    <!-- Activity sheet: history + event log -->
+    <div class="sheet" id="activitySheet" onclick="if(event.target===this)this.classList.remove('open')">
+      <div class="sheet-content">
+        <div class="sheet-head"><h2>Recent totes &amp; log</h2><button class="sheet-close" type="button" onclick="document.getElementById('activitySheet').classList.remove('open')">&times;</button></div>
+
+        <div class="history-panel" id="historyPanel">
+          <div class="history-header">
+            <h3>Recent Inbound Totes</h3>
+            <button class="history-refresh-btn" id="historyRefreshBtn">Refresh</button>
+          </div>
+          <div class="history-table-wrap">
+            <table class="history-table" id="historyTable">
+              <thead><tr><th>Tote ID</th><th>Tote (kg)</th><th>Ice (kg)</th><th>Water (kg)</th><th>Status</th><th>Time</th></tr></thead>
+              <tbody id="historyBody">
+                <tr><td colspan="6" class="history-empty">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="event-log" id="eventLog">
+          <div class="event-log-header">
+            <h3>Event Log</h3>
+            <button class="clear-log-btn" id="clearLogBtn">Clear</button>
+          </div>
+          <div class="event-list" id="eventList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add tote by hand sheet -->
+    <div class="sheet" id="captureSheet" onclick="if(event.target===this)closeCapture()">
+      <div class="sheet-content" role="dialog" aria-modal="true" aria-labelledby="captureTitle">
+        <div class="sheet-head"><h2 id="captureTitle">Add tote by hand</h2><button class="sheet-close" type="button" aria-label="Close" onclick="closeCapture()">&times;</button></div>
+        <p class="capture-intro">For a tote filled with ice and water without the machine. Write the tote, its empty weight and what you put in. It is saved the same way the machine saves it, and the tote goes on to line linking.</p>
+        <form id="captureForm" class="capture-form" novalidate>
+          <div class="capture-field">
+            <label for="captureTote">Tote</label>
+            <input id="captureTote" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="T014" required>
+            <div class="capture-lookup" id="captureLookup" aria-live="polite"></div>
+          </div>
+          <div class="capture-field">
+            <label for="captureEmpty">Empty tote (kg)</label>
+            <input id="captureEmpty" type="number" inputmode="numeric" min="0" step="1" placeholder="0" required>
+          </div>
+          <div class="capture-row">
+            <div class="capture-field">
+              <label for="captureIce">Ice added (kg)</label>
+              <input id="captureIce" type="number" inputmode="numeric" min="0" step="1" placeholder="0" required>
+            </div>
+            <div class="capture-field">
+              <label for="captureWater">Water added (kg)</label>
+              <input id="captureWater" type="number" inputmode="numeric" min="0" step="1" placeholder="0" required>
+            </div>
+          </div>
+          <div class="capture-total" id="captureTotal" aria-live="polite"></div>
+          <div class="capture-feedback" id="captureFeedback" role="status"></div>
+          <button type="submit" class="capture-save" id="captureSave" disabled>Add tote</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Settings sheet -->
+    <div class="sheet" id="settingsSheet" onclick="if(event.target===this)this.classList.remove('open')">
+      <div class="sheet-content">
+        <div class="sheet-head"><h2>Dispensing settings</h2><button class="sheet-close" type="button" onclick="document.getElementById('settingsSheet').classList.remove('open')">&times;</button></div>
+        
+        <div style="display:flex;gap:0.7rem;align-items:flex-end;flex-wrap:wrap;">
+          <div style="flex:1;min-width:80px;">
+            <label style="font-size:0.78rem;color:#56607a;display:block;margin-bottom:0.25rem;font-weight:600;">Target Ice (kg)</label>
+            <input id="cfg-ice-kg" type="number" step="0.1" min="0" style="width:100%;padding:0.5rem 0.6rem;border:1.5px solid #cbd2dd;border-radius:8px;font-size:1rem;" placeholder="2.0" />
+          </div>
+          <div style="flex:1;min-width:80px;">
+            <label style="font-size:0.78rem;color:#56607a;display:block;margin-bottom:0.25rem;font-weight:600;">Target Water (kg)</label>
+            <input id="cfg-water-kg" type="number" step="0.1" min="0" style="width:100%;padding:0.5rem 0.6rem;border:1.5px solid #cbd2dd;border-radius:8px;font-size:1rem;" placeholder="2.0" />
+          </div>
+          <div style="flex:1;min-width:80px;">
+            <label style="font-size:0.78rem;color:#56607a;display:block;margin-bottom:0.25rem;font-weight:600;">Min start (kg)</label>
+            <input id="cfg-min-w" type="number" step="0.1" min="0" style="width:100%;padding:0.5rem 0.6rem;border:1.5px solid #cbd2dd;border-radius:8px;font-size:1rem;" placeholder="5" />
+          </div>
+        </div>
+        <div style="display:flex;gap:0.6rem;margin-top:0.85rem;">
+          <button id="cfg-load" style="flex:1;padding:0.6rem;border:1.5px solid #cbd2dd;border-radius:8px;background:#f5f7fa;cursor:pointer;font-size:0.9rem;font-weight:600;">Load from ESP32</button>
+          <button id="cfg-save" style="flex:1;padding:0.6rem;border:none;border-radius:8px;background:#c8102e;color:#fff;cursor:pointer;font-size:0.9rem;font-weight:700;">Save</button>
+        </div>
+        <div id="cfg-feedback" class="cfg-feedback" style="margin-top:0.6rem;font-size:0.85rem;min-height:1.2em;"></div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="modal" id="qrModal">
+    <div class="modal-content">
+      <button class="modal-close" id="closeModal">×</button>
+      <video id="qr-video" autoplay playsinline></video>
+      <div class="modal-status" id="modalStatus">Position QR code within frame</div>
+    </div>
+  </div>
+  
+  <div class="connection-indicator" id="connIndicator"></div>
+  
+  <input type="file" id="qrInput" accept="image/*" capture="environment" style="display:none;">
+  
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script>
+    window.STATION = 'inbound';
+  </script>
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      var input = document.getElementById('manualToteId');
+      var btn = document.getElementById('manualSendBtn');
+      function submit() {
+        var val = input.value.trim();
+        if (!val) return;
+        sendQRScanned(val);
+        input.value = '';
+      }
+      btn.addEventListener('click', submit);
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
+    })();
+
+    // ── Add tote by hand: a tote filled without the machine ────────────────
+    // Saves through POST /api/totes, the same call the inbound machine makes,
+    // so the backend applies the same rules (tote in the inventory and active,
+    // no unfinished cycle) and the tote starts at inbound-ready. source
+    // 'manual' marks it (totes.inbound_source). Whole kilos, as the database
+    // stores them; the total (raw_kg) is empty tote + ice + water.
+    (function () {
+      var sheet = document.getElementById('captureSheet');
+      var form = document.getElementById('captureForm');
+      var toteIn = document.getElementById('captureTote');
+      var emptyIn = document.getElementById('captureEmpty');
+      var iceIn = document.getElementById('captureIce');
+      var waterIn = document.getElementById('captureWater');
+      var lookupEl = document.getElementById('captureLookup');
+      var totalEl = document.getElementById('captureTotal');
+      var feedback = document.getElementById('captureFeedback');
+      var saveBtn = document.getElementById('captureSave');
+      var current = null;          // tote that can start a cycle: { id }
+      var emptyTyped = false;      // the person typed the empty weight: never overwrite it
+      var lookupSeq = 0, timer = null, saving = false;
+
+      // Totes are labelled T001..T099: "14", "t14" or "T14" all mean T014.
+      function normalizeTote(value) {
+        value = (value || '').trim().toUpperCase();
+        var m = value.match(/^T?(\d{1,3})$/);
+        return m ? 'T' + m[1].padStart(3, '0') : value;
+      }
+      // null = empty, NaN = not a whole number of kilos >= 0
+      function kilos(input) {
+        var s = input.value.trim();
+        if (s === '') return null;
+        var n = Number(s);
+        return Number.isInteger(n) && n >= 0 ? n : NaN;
+      }
+      function setLookup(text, kind, status) {
+        lookupEl.textContent = '';
+        lookupEl.className = 'capture-lookup' + (kind ? ' ' + kind : '');
+        if (status) {
+          var badge = document.createElement('span');
+          badge.className = 'history-status ' + status;
+          badge.textContent = status;
+          lookupEl.appendChild(badge);
+        }
+        if (text) lookupEl.appendChild(document.createTextNode(text));
+      }
+      function setFeedback(text, kind) {
+        feedback.textContent = text;
+        feedback.className = 'capture-feedback' + (kind ? ' ' + kind : '');
+      }
+      // The machine is filling this same tote right now: its own record would be refused.
+      function machineIsFilling(id) {
+        var shown = (document.getElementById('toteId').textContent || '').trim().toUpperCase();
+        var stateText = document.getElementById('stateName').textContent || '';
+        return shown === id && !/idle|complete/i.test(stateText);
+      }
+      function shortDate(str) {
+        var d = new Date(str);
+        return isNaN(d) ? '' : d.toLocaleDateString('es-MX', { month: '2-digit', day: '2-digit' });
+      }
+      function refresh() {
+        var empty = kilos(emptyIn), ice = kilos(iceIn), water = kilos(waterIn);
+        var values = [empty, ice, water];
+        var badNumber = values.some(function (v) { return v !== null && isNaN(v); });
+        if (badNumber) setFeedback('Use whole kilos, 0 or more.', 'error');
+        else if (feedback.dataset.input === '1') setFeedback('', '');
+        feedback.dataset.input = badNumber ? '1' : '';
+        var complete = values.every(function (v) { return v !== null && !isNaN(v); });
+        totalEl.textContent = complete ? 'Total on the scale: ' + (empty + ice + water) + ' kg' : '';
+        saveBtn.disabled = saving || !current || !complete;
+      }
+      async function lookup() {
+        var id = normalizeTote(toteIn.value);
+        var seq = ++lookupSeq;
+        current = null;
+        refresh();
+        if (!id) { setLookup('', ''); return; }
+        setLookup('Looking up ' + id + '…', 'pending');
+        try {
+          var res = await fetch('/api/totes/' + encodeURIComponent(id) + '/inbound-check');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          var check = await res.json();
+          if (seq !== lookupSeq) return;
+          if (!check.asset_status) { setLookup(id + ' is not in the tote inventory. Check the number.', 'error'); return; }
+          if (check.asset_status !== 'active') { setLookup(id + ' is in ' + check.asset_status + ' and cannot be used.', 'error'); return; }
+          if (check.open_cycle) {
+            setLookup(' ' + id + ' has not finished its last cycle. Finish it first, or ask a manager to fix its status.', 'error', check.open_cycle.status);
+            return;
+          }
+          if (machineIsFilling(id)) {
+            setLookup(id + ' is being filled by the machine right now. Let the machine finish it.', 'error');
+            return;
+          }
+          var text = id + ' is free.';
+          if (check.last_tote_kg !== null) {
+            text += ' Last time it weighed ' + check.last_tote_kg + ' kg empty (' + shortDate(check.last_tote_kg_at) + ').';
+            if (!emptyTyped) emptyIn.value = check.last_tote_kg;
+          }
+          setLookup(text, 'ok');
+          current = { id: id };
+        } catch (err) {
+          if (seq === lookupSeq) setLookup('Could not check ' + id + '. Check the connection and try again.', 'error');
+        }
+        refresh();
+      }
+
+      window.openCapture = function () {
+        sheet.classList.add('open');
+        setTimeout(function () { toteIn.focus(); }, 60);
+      };
+      window.closeCapture = function () { if (!saving) sheet.classList.remove('open'); };
+      document.getElementById('captureOpenBtn').addEventListener('click', window.openCapture);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && sheet.classList.contains('open')) window.closeCapture();
+      });
+      toteIn.addEventListener('input', function () {
+        clearTimeout(timer);
+        current = null;
+        lookupSeq++;   // a lookup still in flight is for the old text: drop its answer
+        if (!emptyTyped) emptyIn.value = '';   // the suggestion belonged to the old tote
+        var id = normalizeTote(toteIn.value);
+        setLookup(id ? 'Looking up ' + id + '…' : '', id ? 'pending' : '');
+        refresh();
+        timer = setTimeout(lookup, 400);
+      });
+      emptyIn.addEventListener('input', function () { emptyTyped = emptyIn.value.trim() !== ''; refresh(); });
+      iceIn.addEventListener('input', refresh);
+      waterIn.addEventListener('input', refresh);
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (saveBtn.disabled) return;
+        var target = current, empty = kilos(emptyIn), ice = kilos(iceIn), water = kilos(waterIn);
+        if (machineIsFilling(target.id)) { lookup(); return; }
+        saving = true;
+        saveBtn.textContent = 'Saving…';
+        setFeedback('', '');
+        refresh();
+        try {
+          var res = await fetch('/api/totes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ tote_id: target.id, tote_kg: empty, ice_kg: ice, water_kg: water,
+                                   raw_kg: empty + ice + water, source: 'manual' })
+          });
+          var data = await res.json().catch(function () { return {}; });
+          if (res.status === 409) {
+            setFeedback(target.id + ' started a cycle since you looked it up. Check it again.', 'error');
+            lookup();
+            return;
+          }
+          if (!res.ok) throw new Error(data.error || 'Could not save (' + res.status + '). Try again.');
+          setFeedback('Added: ' + target.id + ' · empty ' + empty + ' kg · ice ' + ice + ' kg · water ' + water + ' kg.', 'ok');
+          logEvent('success', 'Added by hand ' + target.id + ': empty ' + empty + ' kg, ice ' + ice + ' kg, water ' + water + ' kg');
+          toteIn.value = emptyIn.value = iceIn.value = waterIn.value = '';
+          emptyTyped = false;
+          current = null;
+          setLookup('', '');
+          fetchHistory();
+          toteIn.focus();
+        } catch (err) {
+          setFeedback(err.message, 'error');
+        } finally {
+          saving = false;
+          saveBtn.textContent = 'Add tote';
+          refresh();
+        }
+      });
+    })();
+  </script>
+  <script src="/pwa.js"></script>
+</body>
+</html>
